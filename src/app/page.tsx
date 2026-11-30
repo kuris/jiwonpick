@@ -18,6 +18,7 @@ import Link from 'next/link'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { LatestPrograms, LatestProgramsSkeleton } from '@/components/LatestPrograms'
+import { FloatingIcons } from '@/components/FloatingIcons'
 
 const categories = [
   { name: '청년', hint: '월세·취업', icon: Users, color: 'bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white' },
@@ -47,9 +48,11 @@ export default function HomePage() {
         className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[720px] h-[360px] rounded-full bg-gradient-to-r from-blue-200/30 via-indigo-200/25 to-sky-200/30 blur-3xl"
       />
 
+      <FloatingIcons />
+
       <Header />
 
-      <main className="relative flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-12">
+      <main className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-12">
         {/* Hero */}
         <section className="text-center max-w-2xl mx-auto mb-10">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-slate-200/80 shadow-xs text-xs font-medium text-slate-600 mb-6">
