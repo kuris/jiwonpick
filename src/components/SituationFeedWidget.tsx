@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { MessageCircle, Search } from 'lucide-react'
 
@@ -18,44 +19,73 @@ const SITUATION_EXAMPLES = [
 ]
 
 /**
- * 홈 우측 영역에 채팅창처럼 상황별 검색 예시가 계속 스크롤되는 카드 위젯.
- * 본문을 가리지 않도록 레이아웃 그리드 안에 배치됩니다.
+ * 홈 우측 영역에 채팅창처럼 상황별 검색 예시가 자동 스크롤되며
+ * 마우스 휠/터치로도 직접 위아래 스크롤할 수 있는 위젯입니다.
  */
 export function SituationFeedWidget() {
   const router = useRouter()
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [paused, setPaused] = useState(false)
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (mq.matches) return
+
+    const timer = window.setInterval(() => {
+      if (paused || !scrollRef.current) return
+      const target = scrollRef.current
+      const half = target.scrollHeight / 2
+      if (half <= 0) return
+
+      if (target.scrollTop >= half) {
+        target.scrollTop = 0
+      } else {
+        target.scrollTop += 1
+      }
+    }, 35)
+
+    return () => window.clearInterval(timer)
+  }, [paused])
 
   return (
     <aside
       aria-label="상황별 검색 예시"
       className="w-full flex flex-col rounded-3xl bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-[0_12px_36px_-8px_rgba(15,23,42,0.08)] overflow-hidden"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onTouchStart={() => setPaused(true)}
     >
       <div className="px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-bold">
           <MessageCircle className="w-4 h-4" />
           이렇게 검색해 보세요
         </div>
-        <span className="text-[10px] font-medium text-blue-100">클릭 시 바로 검색</span>
+        <span className="text-[10px] font-medium text-blue-100">스크롤 · 클릭 가능</span>
       </div>
 
-      <div className="relative h-64 overflow-hidden px-3 py-2 bg-slate-50/70">
-        <div className="animate-chat-scroll space-y-2.5">
-          {[...SITUATION_EXAMPLES, ...SITUATION_EXAMPLES].map((item, idx) => (
-            <button
-              key={`${item.query}-${idx}`}
-              type="button"
-              onClick={() => router.push(`/search?q=${encodeURIComponent(item.query)}`)}
-              className="w-full text-left rounded-2xl rounded-tl-xs bg-white border border-slate-200/80 px-3.5 py-2.5 shadow-2xs hover:border-blue-300 hover:bg-blue-50/50 transition-all cursor-pointer group"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-900 group-hover:text-blue-600">
-                  &ldquo;{item.query}&rdquo;
-                </span>
-                <Search className="w-3 h-3 text-slate-300 group-hover:text-blue-600 shrink-0" />
-              </div>
-              <p className="text-[11px] text-slate-500 mt-0.5">{item.desc}</p>
-            </button>
-          ))}
-        </div>
+      <div
+        ref={scrollRef}
+        className="h-64 overflow-y-auto px-3 py-2.5 bg-slate-50/70 space-y-2.5"
+      >
+        {[...SITUATION_EXAMPLES, ...SITUATION_EXAMPLES].map((item, idx) => (
+          <button
+            key={`${item.query}-${idx}`}
+            type="button"
+            onClick={() => router.push(`/search?q=${encodeURIComponent(item.query)}`)}
+            className="w-full text-left rounded-2xl rounded-tl-xs bg-white border border-slate-200/80 px-3.5 py-2.5 shadow-2xs hover:border-blue-300 hover:bg-blue-50/50 transition-all cursor-pointer group"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-900 group-hover:text-blue-600">
+                &ldquo;{item.query}&rdquo;
+              </span>
+              <Search className="w-3 h-3 text-slate-300 group-hover:text-blue-600 shrink-0" />
+            </div>
+            <p className="text-[11px] text-slate-500 mt-0.5">{item.desc}</p>
+          </button>
+        ))}
       </div>
     </aside>
   )

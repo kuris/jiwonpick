@@ -1,21 +1,21 @@
 const floatingItems = [
-  { emoji: '🐷', left: '3%', size: 'text-2xl', duration: '18s', delay: '0s' },
-  { emoji: '🍯', left: '8%', size: 'text-xl', duration: '22s', delay: '-5s' },
-  { emoji: '🎁', left: '5%', size: 'text-2xl', duration: '19s', delay: '-11s' },
-  { emoji: '🐝', left: '11%', size: 'text-lg', duration: '16s', delay: '-3s' },
-  { emoji: '🐷', left: '88%', size: 'text-xl', duration: '24s', delay: '-14s' },
-  { emoji: '🎁', left: '93%', size: 'text-xl', duration: '20s', delay: '-8s' },
-  { emoji: '🍯', left: '86%', size: 'text-2xl', duration: '21s', delay: '-2s' },
-  { emoji: '🐝', left: '95%', size: 'text-lg', duration: '17s', delay: '-12s' },
+  { emoji: '🐷', left: '1.5%', size: 'text-2xl', duration: '18s', delay: '0s' },
+  { emoji: '🍯', left: '4%', size: 'text-xl', duration: '22s', delay: '-5s' },
+  { emoji: '🎁', left: '2.5%', size: 'text-2xl', duration: '19s', delay: '-11s' },
+  { emoji: '🐝', left: '5%', size: 'text-lg', duration: '16s', delay: '-3s' },
+  { emoji: '🐷', left: '91%', size: 'text-xl', duration: '24s', delay: '-14s' },
+  { emoji: '🎁', left: '94%', size: 'text-xl', duration: '20s', delay: '-8s' },
+  { emoji: '🍯', left: '92%', size: 'text-2xl', duration: '21s', delay: '-2s' },
+  { emoji: '🐝', left: '96%', size: 'text-lg', duration: '17s', delay: '-12s' },
 ]
 
 const floatingBubbles = [
-  { text: '다자녀 혜택은 없나?', left: '2%', duration: '26s', delay: '-2s' },
-  { text: '청년월세 나도 될까?', left: '4%', duration: '29s', delay: '-13s' },
-  { text: '교육비 지원되려나?', left: '3%', duration: '30s', delay: '-21s' },
-  { text: '소상공인 지원금 뭐 있지?', left: '83%', duration: '27s', delay: '-7s' },
-  { text: '우리 동네 지원금은?', left: '85%', duration: '25s', delay: '-4s' },
-  { text: '중장년 재취업 혜택은?', left: '84%', duration: '28s', delay: '-15s' },
+  { text: '다자녀 혜택은 없나?', left: '1%', duration: '26s', delay: '-2s' },
+  { text: '청년월세 나도 될까?', left: '1.5%', duration: '29s', delay: '-13s' },
+  { text: '교육비 지원되려나?', left: '1%', duration: '30s', delay: '-21s' },
+  { text: '소상공인 지원금 뭐 있지?', left: '89%', duration: '27s', delay: '-7s' },
+  { text: '우리 동네 지원금은?', left: '90%', duration: '25s', delay: '-4s' },
+  { text: '중장년 재취업 혜택은?', left: '89.5%', duration: '28s', delay: '-15s' },
 ]
 
 /**
