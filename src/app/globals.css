@@ -109,7 +109,7 @@ body {
 }
 
 .animate-chat-scroll {
-  animation: chat-scroll-up 22s linear infinite;
+  animation: chat-scroll-up 32s linear infinite;
 }
 
 .animate-chat-scroll:hover {

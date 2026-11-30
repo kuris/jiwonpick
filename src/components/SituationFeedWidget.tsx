@@ -7,10 +7,14 @@ import { MessageCircle, Search, X } from 'lucide-react'
 const SITUATION_EXAMPLES = [
   { query: '40세 창업', desc: '만 40세 + 창업 분야 함께 검색' },
   { query: '서울 40세 창업', desc: '서울 지역 + 만 40세 + 창업' },
+  { query: '1인가구 생활비', desc: '1인가구 생활·주거 지원 찾기' },
+  { query: '다자녀 교육비', desc: '다둥이·다자녀 가구 혜택 모음' },
   { query: '청년월세', desc: '신규·변경 신청 구분 조회' },
+  { query: '신혼부부 주거', desc: '신혼부부 전세·월세·주택 지원' },
   { query: '노원구 민간 복지', desc: '우리 동네 민간 복지시설 찾기' },
   { query: '민간 장학금', desc: '민간재단 장학금만 모아보기' },
   { query: '중장년 서울 다자녀', desc: '연령·지역·자녀 복합 검색' },
+  { query: '한부모 지원', desc: '한부모·조손가정 양육·생활 지원' },
   { query: '직장인', desc: '근로자·재직자 지원사업' },
 ]
 
