@@ -90,11 +90,14 @@ export async function fetchSeoulCulturalEvents(params: {
 }> {
   const apiKey = process.env.SEOUL_OPEN_API_KEY || 'sample'
   const usingSampleKey = apiKey === 'sample'
-  const limit = usingSampleKey ? 5 : 200
+  const limit = usingSampleKey ? 5 : 100
 
   try {
     const url = `http://openapi.seoul.go.kr:8088/${encodeURIComponent(apiKey)}/json/culturalEventInfo/1/${limit}/`
-    const res = await fetch(url, { next: { revalidate: 3600 } })
+    const res = await fetch(url, {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(8000),
+    })
     if (!res.ok) {
       return {
         items: lastValidSeoulCache,

@@ -91,6 +91,15 @@ const STATUS_BADGE_STYLE: Record<string, string> = {
   check_org: 'bg-orange-50 text-orange-700 border-orange-200/70',
 }
 
+const INCOME_LEVELS = [
+  { value: '', label: '소득 무관' },
+  { value: '50', label: '기초·중위 50% 이하' },
+  { value: '75', label: '중위 75% 이하' },
+  { value: '90', label: '중위 90% 이하' },
+  { value: '100', label: '중위 100% 이하' },
+  { value: '120', label: '중위 120% 이하' },
+  { value: '150', label: '중위 150% 이하' },
+] as const
 const AGE_BADGE_STYLE: Record<string, string> = {
   matched: 'bg-blue-50 text-blue-700 border-blue-200/70',
   partial: 'bg-indigo-50 text-indigo-700 border-indigo-200/70',
@@ -292,7 +301,7 @@ function SearchResults() {
   const regionParam = searchParams.get('region') || ''
   const typeParam = searchParams.get('type') || 'all'
   const onlyApplyable = searchParams.get('onlyApplyable') === 'true'
-  const lowIncomeOnly = searchParams.get('lowIncome') === 'true'
+  const incomeLevel = searchParams.get('incomeLevel') || (searchParams.get('lowIncome') === 'true' ? '90' : '')
   const mode = searchParams.get('mode') || ''
   const recAge = searchParams.get('age') || ''
   const recOccupation = searchParams.get('occupation') || ''
@@ -376,10 +385,11 @@ function SearchResults() {
     })
   }
 
-  const toggleLowIncome = () => {
+  const setIncomeLevel = (val: string) => {
     updateParams((p) => {
-      if (lowIncomeOnly) p.delete('lowIncome')
-      else p.set('lowIncome', 'true')
+      p.delete('lowIncome')
+      if (!val) p.delete('incomeLevel')
+      else p.set('incomeLevel', val)
     })
   }
 
@@ -518,17 +528,22 @@ function SearchResults() {
             지금 신청 가능만 보기
           </button>
 
-          <button
-            type="button"
-            onClick={toggleLowIncome}
-            className={`inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
-              lowIncomeOnly
+          <select
+            aria-label="소득 기준 선택"
+            value={incomeLevel}
+            onChange={(e) => setIncomeLevel(e.target.value)}
+            className={`min-h-[36px] px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer focus:outline-none ${
+              incomeLevel
                 ? 'bg-amber-600 text-white border-amber-600'
                 : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
             }`}
           >
-            저소득(중위소득 90% 이하)
-          </button>
+            {INCOME_LEVELS.map((opt) => (
+              <option key={opt.value} value={opt.value} className="bg-white text-slate-900">
+                {opt.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         {loading && (

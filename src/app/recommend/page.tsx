@@ -15,6 +15,15 @@ const childrenOptions = [
   { value: '1', label: '1명' },
   { value: '2+', label: '2명 이상 (다자녀)' },
 ]
+const incomeOptions = [
+  { value: '', label: '상관없음' },
+  { value: '50', label: '기초생활 · 중위 50% 이하' },
+  { value: '75', label: '중위소득 75% 이하' },
+  { value: '90', label: '중위소득 90% 이하' },
+  { value: '100', label: '중위소득 100% 이하' },
+  { value: '120', label: '중위소득 120% 이하' },
+  { value: '150', label: '중위소득 150% 이하' },
+]
 
 export default function RecommendPage() {
   const router = useRouter()
@@ -23,7 +32,7 @@ export default function RecommendPage() {
     region: '',
     occupation: '',
     children: '',
-    lowIncome: false,
+    incomeLevel: '',
   })
 
   useEffect(() => {
@@ -34,7 +43,7 @@ export default function RecommendPage() {
           region: data.profile.region || '',
           occupation: data.profile.occupation || '',
           children: data.profile.children || '',
-          lowIncome: Boolean(data.profile.lowIncome),
+          incomeLevel: data.profile.incomeLevel || (data.profile.lowIncome ? '90' : ''),
         })
       }
     })
@@ -56,7 +65,7 @@ export default function RecommendPage() {
     if (form.region) params.set('region', form.region)
     if (form.occupation) params.set('occupation', form.occupation)
     if (form.children) params.set('children', form.children)
-    if (form.lowIncome) params.set('lowIncome', 'true')
+    if (form.incomeLevel) params.set('incomeLevel', form.incomeLevel)
 
     const keywords: string[] = []
     if (form.age.includes('청소년')) keywords.push('청소년')
@@ -178,30 +187,22 @@ export default function RecommendPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-slate-900 mb-3">소득 조건 (선택)</label>
+            <label className="block text-sm font-bold text-slate-900 mb-3">소득 조건 (기준 중위소득)</label>
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => setForm({ ...form, lowIncome: false })}
-                className={`px-4 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer ${
-                  !form.lowIncome
-                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-600/20'
-                    : 'bg-slate-50 text-slate-700 border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/40'
-                }`}
-              >
-                상관없음
-              </button>
-              <button
-                type="button"
-                onClick={() => setForm({ ...form, lowIncome: true })}
-                className={`px-4 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer ${
-                  form.lowIncome
-                    ? 'bg-amber-600 text-white border-amber-600 shadow-sm shadow-amber-600/20'
-                    : 'bg-slate-50 text-slate-700 border-slate-200/80 hover:border-amber-300 hover:bg-amber-50/40'
-                }`}
-              >
-                저소득 (중위소득 90% 이하·기초·차상위)
-              </button>
+              {incomeOptions.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setForm({ ...form, incomeLevel: opt.value })}
+                  className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer ${
+                    form.incomeLevel === opt.value
+                      ? 'bg-amber-600 text-white border-amber-600 shadow-sm shadow-amber-600/20'
+                      : 'bg-slate-50 text-slate-700 border-slate-200/80 hover:border-amber-300 hover:bg-amber-50/40'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
           </div>
 
