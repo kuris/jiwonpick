@@ -5,7 +5,7 @@ export default function DisclaimerPage() {
       <div className="space-y-6 text-gray-700">
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
           <p className="font-medium text-blue-900">
-            지원픽은 정부기관에서 운영하는 공식 서비스가 아닌, 공개된 공공데이터를 활용하여 지원사업 정보를 제공하는 민간 정보 서비스입니다.
+            꿀정보는 정부기관에서 운영하는 공식 서비스가 아닌, 공개된 공공데이터를 활용하여 지원사업 정보를 제공하는 민간 정보 서비스입니다.
           </p>
         </div>
         <div>
@@ -18,7 +18,7 @@ export default function DisclaimerPage() {
         <div>
           <h2 className="font-semibold text-lg mb-2">신청 대행 불가</h2>
           <p>
-            지원픽은 지원사업 신청을 대행하거나 지원금 지급을 보장하지 않습니다.
+            꿀정보는 지원사업 신청을 대행하거나 지원금 지급을 보장하지 않습니다.
             실제 신청은 각 기관의 공식 홈페이지 또는 신청 시스템을 통해 직접 진행하셔야 합니다.
           </p>
         </div>

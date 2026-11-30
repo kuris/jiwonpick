@@ -15,7 +15,7 @@ export default function LoginPage() {
           <Sparkles className="w-6 h-6" />
         </div>
 
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight mb-2">지원픽 로그인</h1>
+        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight mb-2">꿀정보 로그인</h1>
         <p className="text-sm text-slate-500 leading-relaxed mb-7">
           관심 지원사업 저장 및 마감 임박 알림을 위해 로그인하세요.
         </p>

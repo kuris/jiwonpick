@@ -3,7 +3,7 @@ export default function PrivacyPage() {
     <div className="max-w-3xl mx-auto px-4 py-12">
       <h1 className="text-3xl font-bold mb-6">개인정보 처리방침</h1>
       <div className="space-y-6 text-gray-700 text-sm">
-        <p>지원픽(이하 "서비스")은 이용자의 개인정보를 중요시하며, 「개인정보 보호법」을 준수합니다.</p>
+        <p>꿀정보(이하 &quot;서비스&quot;)는 이용자의 개인정보를 중요시하며, 「개인정보 보호법」을 준수합니다.</p>
         
         <div>
           <h2 className="font-semibold text-base mb-2">1. 수집하는 개인정보</h2>

@@ -4,7 +4,7 @@ export default function AboutPage() {
       <h1 className="text-3xl font-bold mb-6">서비스 소개</h1>
       <div className="prose prose-gray">
         <p className="text-lg text-gray-600 mb-6">
-          지원픽은 대한민국 정부 및 공공기관에서 제공하는 각종 지원금, 복지 혜택, 창업 지원사업 정보를 한곳에서 쉽게 검색하고 비교할 수 있도록 돕는 민간 정보 서비스입니다.
+          꿀정보는 대한민국 정부 및 공공기관에서 제공하는 각종 지원금, 복지 혜택, 창업 지원사업 정보를 한곳에서 쉽게 검색하고 비교할 수 있도록 돕는 민간 정보 서비스입니다.
         </p>
         <h2 className="text-xl font-semibold mt-8 mb-4">주요 기능</h2>
         <ul className="space-y-2 text-gray-700">

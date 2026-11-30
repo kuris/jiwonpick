@@ -121,7 +121,7 @@ export function Header({ searchQuery, showSearch = false }: HeaderProps) {
             <Sparkles className="w-4 h-4" />
           </div>
           <span className="font-bold text-lg tracking-tight text-slate-900">
-            지원픽
+            꿀정보
           </span>
         </Link>
 

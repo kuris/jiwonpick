@@ -5,16 +5,16 @@ import { MobileNav } from '@/components/MobileNav'
 
 export const metadata: Metadata = {
   title: {
-    default: '지원픽 | 나에게 맞는 정부 지원금, 한 번에',
-    template: '%s | 지원픽',
+    default: '꿀정보 | 나에게 맞는 정부 지원금, 한 번에',
+    template: '%s | 꿀정보',
   },
   description: '몰라서 놓치는 지원 혜택이 없도록. 정부 및 공공기관의 지원금, 복지 혜택, 창업 지원을 한곳에서 검색하세요.',
   keywords: ['정부지원금', '복지혜택', '창업지원', '소상공인', '청년지원', '지원사업'],
   openGraph: {
     type: 'website',
     locale: 'ko_KR',
-    siteName: '지원픽',
-    title: '지원픽 | 나에게 맞는 정부 지원금, 한 번에',
+    siteName: '꿀정보',
+    title: '꿀정보 | 나에게 맞는 정부 지원금, 한 번에',
     description: '몰라서 놓치는 지원 혜택이 없도록',
   },
   robots: {
