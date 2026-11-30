@@ -19,7 +19,7 @@ import {
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { BookmarkButton } from '@/components/BookmarkButton'
-import { IncomeCalculator } from '@/components/IncomeCalculator'
+import { IncomeCalculatorModal } from '@/components/IncomeCalculator'
 import { recordSearchHistory } from '@/lib/user/preferences'
 
 interface SearchResult {
@@ -558,16 +558,11 @@ function SearchResults() {
           </button>
         </div>
 
-        {showIncomeCalc && (
-          <div className="mb-6">
-            <IncomeCalculator
-              onApply={(level) => {
-                setIncomeLevel(level)
-                setShowIncomeCalc(false)
-              }}
-            />
-          </div>
-        )}
+        <IncomeCalculatorModal
+          open={showIncomeCalc}
+          onClose={() => setShowIncomeCalc(false)}
+          onApply={(level) => setIncomeLevel(level)}
+        />
 
         {loading && (
           <div className="space-y-4">

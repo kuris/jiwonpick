@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Sparkles, ArrowRight, Calculator } from 'lucide-react'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
-import { IncomeCalculator } from '@/components/IncomeCalculator'
+import { IncomeCalculatorModal } from '@/components/IncomeCalculator'
 import { fetchUserGgulData, saveRecommendProfile } from '@/lib/user/preferences'
 
 const ageGroups = ['청소년', '청년(19-34)', '중장년(35-64)', '노인(65+)']
@@ -216,16 +216,11 @@ export default function RecommendPage() {
                 </button>
               ))}
             </div>
-            {showCalc && (
-              <div className="mt-3">
-                <IncomeCalculator
-                  onApply={(level) => {
-                    setForm({ ...form, incomeLevel: level })
-                    setShowCalc(false)
-                  }}
-                />
-              </div>
-            )}
+            <IncomeCalculatorModal
+              open={showCalc}
+              onClose={() => setShowCalc(false)}
+              onApply={(level) => setForm({ ...form, incomeLevel: level })}
+            />
           </div>
 
           <button
