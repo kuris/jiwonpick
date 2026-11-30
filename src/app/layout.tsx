@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import './globals.css'
 import { AdSenseScript } from '@/components/AdSense'
+import { MobileNav } from '@/components/MobileNav'
 
 export const metadata: Metadata = {
   title: {
