@@ -33,6 +33,13 @@ export default function RecommendPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    const params = new URLSearchParams()
+    params.set('mode', 'recommend')
+    if (form.age) params.set('age', form.age)
+    if (form.region) params.set('region', form.region)
+    if (form.occupation) params.set('occupation', form.occupation)
+    if (form.children) params.set('children', form.children)
+
     const keywords: string[] = []
     if (form.age.includes('청소년')) keywords.push('청소년')
     if (form.age.includes('청년')) keywords.push('청년')
@@ -41,12 +48,14 @@ export default function RecommendPage() {
     if (form.occupation) {
       keywords.push(form.occupation === '무직/구직' ? '구직' : form.occupation)
     }
-    if (form.region) keywords.push(form.region)
     if (form.children === '2+') keywords.push('다자녀')
     if (form.children === '1') keywords.push('육아')
 
-    const q = keywords.join(' ')
-    router.push(`/search?q=${encodeURIComponent(q)}`)
+    if (keywords.length > 0) {
+      params.set('q', keywords.join(' '))
+    }
+
+    router.push(`/search?${params.toString()}`)
   }
 
   return (

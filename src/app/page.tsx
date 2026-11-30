@@ -19,6 +19,7 @@ import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { LatestPrograms, LatestProgramsSkeleton } from '@/components/LatestPrograms'
 import { FloatingIcons } from '@/components/FloatingIcons'
+import { HomeKeywordChips } from '@/components/HomeKeywordChips'
 
 const categories = [
   { name: '청년', hint: '월세·취업', icon: Users, color: 'bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white' },
@@ -93,19 +94,7 @@ export default function HomePage() {
             </button>
           </form>
 
-          {/* Recommended Keywords */}
-          <div className="flex flex-wrap justify-center items-center gap-2 mt-5">
-            <span className="text-xs font-medium text-slate-400 mr-1">인기 키워드</span>
-            {recommendedKeywords.map((kw) => (
-              <Link
-                key={kw}
-                href={`/search?q=${encodeURIComponent(kw)}`}
-                className="px-3.5 py-1.5 bg-white/90 border border-slate-200/80 rounded-full text-xs sm:text-sm font-medium text-slate-600 hover:border-blue-300 hover:bg-blue-50/70 hover:text-blue-600 transition-all shadow-2xs"
-              >
-                # {kw}
-              </Link>
-            ))}
-          </div>
+          <HomeKeywordChips keywords={recommendedKeywords} />
         </section>
 
         {/* Bento Quick Actions */}
@@ -162,7 +151,7 @@ export default function HomePage() {
                   <SlidersHorizontal className="w-5 h-5" />
                 </div>
                 <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-semibold">
-                  실시간
+                  통합 목록
                 </span>
               </div>
               <ArrowRight className="w-5 h-5 text-slate-300 group-hover:translate-x-1 group-hover:text-blue-600 transition-all" />
@@ -216,8 +205,8 @@ export default function HomePage() {
         <section>
           <div className="flex items-center justify-between mb-5">
             <div>
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900">최신 지원사업 미리보기</h2>
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">정부24와 기업마당의 최근 등록 공고를 바로 확인해 보세요.</p>
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900">최근 등록·접수 공고</h2>
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">정부24와 기업마당 API 기준 공고 목록과 현재 접수 상태를 확인하세요.</p>
             </div>
             <Link
               href="/search"

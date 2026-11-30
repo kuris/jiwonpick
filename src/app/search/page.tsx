@@ -1,9 +1,20 @@
 'use client'
 
-import { useSearchParams } from 'next/navigation'
-import { Suspense, useEffect, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ExternalLink, Building2, Calendar, Users, SearchX } from 'lucide-react'
+import {
+  ExternalLink,
+  Building2,
+  Calendar,
+  Users,
+  SearchX,
+  X,
+  MapPin,
+  CheckCircle2,
+  Sparkles,
+  Filter,
+} from 'lucide-react'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 
@@ -18,24 +29,240 @@ interface SearchResult {
   period?: string
   category?: string
   url?: string
+  officialLink?: {
+    url: string
+    label: string
+    isDirectApply: boolean
+  } | null
+  regionInfo?: {
+    sido: string | null
+    sigungu: string | null
+    displayLabel: string
+  }
+  statusInfo?: {
+    status: 'open' | 'upcoming' | 'always' | 'closed' | 'check_org'
+    statusLabel: string
+    applicationType: 'new' | 'change' | 'stop' | 'unknown'
+    applicationTypeLabel: string | null
+    isNewApplyable: boolean
+    periodDisplay: string
+  }
+  ageEval?: {
+    status: 'matched' | 'partial' | 'no_limit' | 'unknown' | 'mismatch'
+    detectedRangeLabel?: string
+    partialRangeLabel?: string
+    badgeLabel: string
+  }
+  recommendTier?: 'matched' | 'region_only' | 'excluded'
+  recommendReasons?: string[]
+  recommendNeedsCheck?: boolean
+}
+
+interface ParsedQueryInfo {
+  ageLabel: string | null
+  ageRawToken: string | null
+  region: string | null
+  keywords: string[]
+}
+
+const STATUS_BADGE_STYLE: Record<string, string> = {
+  open: 'bg-emerald-50 text-emerald-700 border-emerald-200/70',
+  always: 'bg-sky-50 text-sky-700 border-sky-200/70',
+  upcoming: 'bg-amber-50 text-amber-700 border-amber-200/70',
+  closed: 'bg-slate-100 text-slate-500 border-slate-200/70',
+  check_org: 'bg-orange-50 text-orange-700 border-orange-200/70',
+}
+
+const AGE_BADGE_STYLE: Record<string, string> = {
+  matched: 'bg-blue-50 text-blue-700 border-blue-200/70',
+  partial: 'bg-indigo-50 text-indigo-700 border-indigo-200/70',
+  no_limit: 'bg-emerald-50 text-emerald-700 border-emerald-200/70',
+  unknown: 'bg-slate-100 text-slate-600 border-slate-200/70',
+}
+
+function ProgramCard({
+  item,
+  returnTo,
+  showRecommendReasons,
+}: {
+  item: SearchResult
+  returnTo: string
+  showRecommendReasons?: boolean
+}) {
+  const detailHref = `/program/${item.id}?returnTo=${encodeURIComponent(returnTo)}`
+  const linkInfo = item.officialLink || (item.url ? { url: item.url, label: '공식 페이지에서 확인', isDirectApply: false } : null)
+
+  return (
+    <div className="group bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.04)] hover:border-blue-200 hover:shadow-md transition-all">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div className="flex-1 min-w-0">
+          {/* 상단 상태 / 출처 / 지역 / 연령 배지 */}
+          <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
+            <span
+              className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                item.source === 'gov24'
+                  ? 'bg-blue-50 text-blue-700'
+                  : 'bg-emerald-50 text-emerald-700'
+              }`}
+            >
+              {item.sourceName}
+            </span>
+
+            {item.statusInfo && (
+              <span
+                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
+                  STATUS_BADGE_STYLE[item.statusInfo.status] || STATUS_BADGE_STYLE.check_org
+                }`}
+              >
+                {item.statusInfo.statusLabel}
+              </span>
+            )}
+
+            {item.statusInfo?.applicationTypeLabel && (
+              <span
+                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                  item.statusInfo.applicationType === 'new'
+                    ? 'bg-indigo-50 text-indigo-700'
+                    : 'bg-rose-50 text-rose-700'
+                }`}
+              >
+                {item.statusInfo.applicationTypeLabel}
+              </span>
+            )}
+
+            {item.regionInfo && (
+              <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                <MapPin className="w-3 h-3 text-slate-400" />
+                {item.regionInfo.displayLabel}
+              </span>
+            )}
+
+            {item.ageEval && (
+              <span
+                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
+                  AGE_BADGE_STYLE[item.ageEval.status] || AGE_BADGE_STYLE.unknown
+                }`}
+              >
+                {item.ageEval.badgeLabel}
+              </span>
+            )}
+          </div>
+
+          <h2 className="font-bold text-lg text-slate-900 mb-2 leading-snug">
+            <Link href={detailHref} className="hover:text-blue-600 transition-colors">
+              {item.title}
+            </Link>
+          </h2>
+
+          {item.summary && (
+            <p className="text-sm text-slate-600 line-clamp-2 mb-3 leading-relaxed">
+              {item.summary}
+            </p>
+          )}
+
+          {/* 맞춤 추천 이유 */}
+          {showRecommendReasons && item.recommendReasons && item.recommendReasons.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 mb-3">
+              {item.recommendReasons.map((reason) => (
+                <span
+                  key={reason}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-blue-50/70 text-blue-700"
+                >
+                  <CheckCircle2 className="w-3 h-3" /> {reason}
+                </span>
+              ))}
+              {item.recommendNeedsCheck && (
+                <span className="text-[11px] text-slate-400">
+                  · 세부 자격은 공고 확인 필요
+                </span>
+              )}
+            </div>
+          )}
+
+          {item.ageEval && (item.ageEval.status === 'matched' || item.ageEval.status === 'partial') && (
+            <p className="text-[11px] text-slate-400 mb-3">
+              ※ 연령 조건만 확인된 결과입니다. 소득·거주 요건 등 세부 자격은 공식 공고를 확인하세요.
+            </p>
+          )}
+
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">
+            {item.organization && (
+              <span className="flex items-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                {item.organization}
+              </span>
+            )}
+            {item.target && (
+              <span className="flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="line-clamp-1">{item.target}</span>
+              </span>
+            )}
+            {(item.statusInfo?.periodDisplay || item.period) && (
+              <span className="flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                {item.statusInfo?.periodDisplay || item.period}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex sm:flex-col gap-2 shrink-0">
+          {linkInfo ? (
+            <a
+              href={linkInfo.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-xl hover:bg-blue-600 transition-colors"
+            >
+              {linkInfo.label} <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          ) : (
+            <Link
+              href={detailHref}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl hover:bg-slate-200 transition-colors"
+            >
+              상세 보기
+            </Link>
+          )}
+        </div>
+      </div>
+    </div>
+  )
 }
 
 function SearchResults() {
+  const router = useRouter()
   const searchParams = useSearchParams()
+
   const query = searchParams.get('q') || ''
+  const regionParam = searchParams.get('region') || ''
+  const onlyApplyable = searchParams.get('onlyApplyable') === 'true'
+  const mode = searchParams.get('mode') || ''
+  const recAge = searchParams.get('age') || ''
+  const recOccupation = searchParams.get('occupation') || ''
+  const recChildren = searchParams.get('children') || ''
+
   const [results, setResults] = useState<SearchResult[]>([])
+  const [parsedQuery, setParsedQuery] = useState<ParsedQueryInfo | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
+  const currentSearchUrl = useMemo(() => {
+    const qs = searchParams.toString()
+    return qs ? `/search?${qs}` : '/search'
+  }, [searchParams])
 
   useEffect(() => {
     async function search() {
       setLoading(true)
       setError('')
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`)
+        const res = await fetch(`/api/search?${searchParams.toString()}`)
         const data = await res.json()
         if (data.success) {
           setResults(data.data)
+          setParsedQuery(data.parsedQuery || null)
         } else {
           setError(data.error || '검색 실패')
         }
@@ -46,18 +273,73 @@ function SearchResults() {
       }
     }
     search()
-  }, [query])
+  }, [searchParams])
+
+  const updateParams = (mutate: (p: URLSearchParams) => void) => {
+    const next = new URLSearchParams(searchParams.toString())
+    mutate(next)
+    const qs = next.toString()
+    router.push(qs ? `/search?${qs}` : '/search')
+  }
+
+  const removeAgeFromQuery = () => {
+    updateParams((p) => {
+      if (parsedQuery?.ageRawToken) {
+        const cleaned = query.replace(parsedQuery.ageRawToken, '').replace(/\s+/g, ' ').trim()
+        if (cleaned) p.set('q', cleaned)
+        else p.delete('q')
+      }
+      p.delete('age')
+    })
+  }
+
+  const removeRegionFilter = () => {
+    updateParams((p) => {
+      p.delete('region')
+      if (parsedQuery?.region && query.includes(parsedQuery.region)) {
+        const cleaned = query.replace(parsedQuery.region, '').replace(/\s+/g, ' ').trim()
+        if (cleaned) p.set('q', cleaned)
+        else p.delete('q')
+      }
+    })
+  }
+
+  const toggleApplyable = () => {
+    updateParams((p) => {
+      if (onlyApplyable) p.delete('onlyApplyable')
+      else p.set('onlyApplyable', 'true')
+    })
+  }
+
+  const isRecommendMode = mode === 'recommend'
+  const matchedResults = isRecommendMode
+    ? results.filter((r) => r.recommendTier !== 'region_only')
+    : results
+  const regionOnlyResults = isRecommendMode
+    ? results.filter((r) => r.recommendTier === 'region_only')
+    : []
+
+  const activeRegionLabel = regionParam || parsedQuery?.region || ''
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
       <Header showSearch searchQuery={query} />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
-        <div className="flex items-baseline justify-between mb-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
-            {query ? (
+            {isRecommendMode ? (
+              <span className="inline-flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-blue-600" />
+                맞춤 혜택 추천 결과
+              </span>
+            ) : query ? (
               <>
                 <span className="text-blue-600">&ldquo;{query}&rdquo;</span> 검색 결과
+              </>
+            ) : activeRegionLabel ? (
+              <>
+                <span className="text-blue-600">{activeRegionLabel}</span> 지원사업
               </>
             ) : (
               '전체 지원사업'
@@ -68,6 +350,60 @@ function SearchResults() {
               총 <strong className="text-slate-900">{results.length}</strong>건
             </span>
           )}
+        </div>
+
+        {/* 적용 조건 및 필터 바 (모바일 대응) */}
+        <div className="flex flex-wrap items-center gap-2 mb-6">
+          {parsedQuery?.ageLabel && (
+            <button
+              type="button"
+              onClick={removeAgeFromQuery}
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition-colors cursor-pointer"
+            >
+              적용 조건: {parsedQuery.ageLabel}
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+
+          {activeRegionLabel && (
+            <button
+              type="button"
+              onClick={removeRegionFilter}
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors cursor-pointer"
+            >
+              지역: {activeRegionLabel}
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+
+          {isRecommendMode && recAge && (
+            <span className="inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-full bg-slate-100 text-xs font-medium text-slate-700">
+              연령: {recAge}
+            </span>
+          )}
+          {isRecommendMode && recOccupation && (
+            <span className="inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-full bg-slate-100 text-xs font-medium text-slate-700">
+              직업: {recOccupation}
+            </span>
+          )}
+          {isRecommendMode && recChildren && (
+            <span className="inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-full bg-slate-100 text-xs font-medium text-slate-700">
+              자녀: {recChildren === '2+' ? '2명 이상(다자녀)' : '1명'}
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={toggleApplyable}
+            className={`inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+              onlyApplyable
+                ? 'bg-slate-900 text-white border-slate-900'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+            }`}
+          >
+            <Filter className="w-3.5 h-3.5" />
+            지금 신청 가능만 보기
+          </button>
         </div>
 
         {loading && (
@@ -92,91 +428,76 @@ function SearchResults() {
         )}
 
         {!loading && !error && results.length === 0 && (
-          <div className="bg-white rounded-2xl border border-slate-200/80 text-center py-20 px-4">
+          <div className="bg-white rounded-2xl border border-slate-200/80 text-center py-16 px-4">
             <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
               <SearchX className="w-6 h-6" />
             </div>
-            <p className="font-semibold text-slate-900">검색 결과가 없습니다.</p>
-            <p className="text-sm text-slate-500 mt-1.5">다른 키워드나 카테고리로 다시 검색해 보세요.</p>
+            <p className="font-semibold text-slate-900">조건에 맞는 검색 결과가 없습니다.</p>
+            <p className="text-sm text-slate-500 mt-1.5">
+              {onlyApplyable
+                ? '‘지금 신청 가능만 보기’ 필터를 해제하거나 다른 키워드로 검색해 보세요.'
+                : parsedQuery?.ageLabel
+                ? '연령 조건을 제거하거나 더 넓은 키워드(예: 창업, 생활비, 주거)로 검색해 보세요.'
+                : '다른 키워드나 카테고리로 다시 검색해 보세요.'}
+            </p>
+            <div className="flex flex-wrap justify-center gap-2 mt-5">
+              {onlyApplyable && (
+                <button
+                  type="button"
+                  onClick={toggleApplyable}
+                  className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer"
+                >
+                  전체 상태 보기
+                </button>
+              )}
+              {parsedQuery?.ageLabel && (
+                <button
+                  type="button"
+                  onClick={removeAgeFromQuery}
+                  className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold cursor-pointer"
+                >
+                  연령 조건 제거하고 검색
+                </button>
+              )}
+            </div>
           </div>
         )}
 
-        <div className="space-y-3.5">
-          {results.map((item) => (
-            <div
-              key={item.id}
-              className="group bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.04)] hover:border-blue-200 hover:shadow-md transition-all"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 mb-2.5">
-                    <span
-                      className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                        item.source === 'gov24'
-                          ? 'bg-blue-50 text-blue-700'
-                          : 'bg-emerald-50 text-emerald-700'
-                      }`}
-                    >
-                      {item.sourceName}
-                    </span>
-                    {item.category && (
-                      <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                        {item.category}
-                      </span>
-                    )}
-                  </div>
+        {!loading && !error && matchedResults.length > 0 && (
+          <div className="space-y-3.5">
+            {matchedResults.map((item) => (
+              <ProgramCard
+                key={item.id}
+                item={item}
+                returnTo={currentSearchUrl}
+                showRecommendReasons={isRecommendMode}
+              />
+            ))}
+          </div>
+        )}
 
-                  <h2 className="font-bold text-lg text-slate-900 mb-2 leading-snug">
-                    <Link
-                      href={`/program/${item.id}`}
-                      className="hover:text-blue-600 transition-colors"
-                    >
-                      {item.title}
-                    </Link>
-                  </h2>
-
-                  {item.summary && (
-                    <p className="text-sm text-slate-600 line-clamp-2 mb-4 leading-relaxed">
-                      {item.summary}
-                    </p>
-                  )}
-
-                  <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">
-                    {item.organization && (
-                      <span className="flex items-center gap-1.5">
-                        <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        {item.organization}
-                      </span>
-                    )}
-                    {item.target && (
-                      <span className="flex items-center gap-1.5">
-                        <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span className="line-clamp-1">{item.target}</span>
-                      </span>
-                    )}
-                    {item.period && (
-                      <span className="flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        {item.period}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {item.url && (
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-xl hover:bg-blue-600 transition-colors"
-                  >
-                    신청하기 <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                )}
-              </div>
+        {!loading && !error && regionOnlyResults.length > 0 && (
+          <section className="mt-10">
+            <div className="mb-4">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                {activeRegionLabel ? `${activeRegionLabel} 지역의 다른 혜택` : '함께 확인해 볼 혜택'}
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                거주 지역 조건은 맞지만 연령·직업 등 세부 조건은 공고 확인이 필요한 사업입니다.
+              </p>
             </div>
-          ))}
-        </div>
+            <div className="space-y-3.5">
+              {regionOnlyResults.map((item) => (
+                <ProgramCard
+                  key={item.id}
+                  item={item}
+                  returnTo={currentSearchUrl}
+                  showRecommendReasons={isRecommendMode}
+                />
+              ))}
+            </div>
+          </section>
+        )}
       </main>
 
       <Footer />

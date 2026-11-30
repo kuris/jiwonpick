@@ -13,6 +13,9 @@ export interface Gov24Service {
   신청기한?: string
   신청방법?: string
   소관기관명?: string
+  소관기관유형?: string
+  신청기한유형?: string
+  선정기준?: string
   온라인신청사이트URL?: string
   상세조회URL?: string
   문의처?: string

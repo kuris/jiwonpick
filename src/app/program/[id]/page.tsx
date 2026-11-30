@@ -5,9 +5,12 @@ import { fetchGov24ServiceDetail } from '@/lib/api/gov24'
 import { fetchBizinfoProgramById } from '@/lib/api/bizinfo'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
+import { classifyApplicationStatus } from '@/lib/eligibility/status'
+import { resolveOfficialLink, type OfficialLinkInfo } from '@/lib/eligibility/links'
 
 interface Props {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ returnTo?: string }>
 }
 
 interface NormalizedProgram {
@@ -19,22 +22,44 @@ interface NormalizedProgram {
   target?: string
   content?: string
   period?: string
+  periodType?: string
   method?: string
   organization?: string
-  url?: string
+  officialLink: OfficialLinkInfo | null
 }
 
-export default function ProgramDetailPage({ params }: Props) {
+async function BackToSearchLink({ searchParams }: { searchParams: Promise<{ returnTo?: string }> }) {
+  const sp = await searchParams
+  const rawReturn = sp?.returnTo || ''
+  const backHref = rawReturn.startsWith('/search') && !rawReturn.startsWith('//') ? rawReturn : '/search'
+
+  return (
+    <Link
+      href={backHref}
+      className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 mb-6 transition-colors"
+    >
+      <ArrowLeft className="w-4 h-4" /> 검색 결과로 돌아가기
+    </Link>
+  )
+}
+
+export default function ProgramDetailPage({ params, searchParams }: Props) {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
       <Header />
       <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8">
-        <Link
-          href="/search"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 mb-6 transition-colors"
+        <Suspense
+          fallback={
+            <Link
+              href="/search"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 mb-6 transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" /> 검색 결과로 돌아가기
+            </Link>
+          }
         >
-          <ArrowLeft className="w-4 h-4" /> 검색 결과로 돌아가기
-        </Link>
+          <BackToSearchLink searchParams={searchParams} />
+        </Suspense>
         <Suspense fallback={<ProgramDetailFallback />}>
           <ProgramDetail params={params} />
         </Suspense>
@@ -70,9 +95,13 @@ async function loadProgram(id: string): Promise<NormalizedProgram | null> {
       target: raw.지원대상,
       content: raw.지원내용,
       period: raw.신청기한,
+      periodType: raw.신청기한유형,
       method: raw.신청방법,
       organization: raw.소관기관명,
-      url: raw.온라인신청사이트URL || raw.상세조회URL,
+      officialLink: resolveOfficialLink({
+        directApplyUrl: raw.온라인신청사이트URL,
+        detailUrl: raw.상세조회URL,
+      }),
     }
   }
 
@@ -88,27 +117,35 @@ async function loadProgram(id: string): Promise<NormalizedProgram | null> {
       target: raw.trgetNm,
       period: raw.reqstBeginEndDe,
       organization: raw.jrsdInsttNm || raw.excInsttNm,
-      url: raw.pblancUrl,
+      officialLink: resolveOfficialLink({
+        announcementUrl: raw.pblancUrl,
+      }),
     }
   }
 
   return null
 }
 
-function OfficialApplyButton({ url, className = '' }: { url: string; className?: string }) {
+function OfficialApplyButton({
+  link,
+  className = '',
+}: {
+  link: OfficialLinkInfo
+  className?: string
+}) {
   return (
     <a
-      href={url}
+      href={link.url}
       target="_blank"
       rel="noopener noreferrer"
       className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold rounded-xl hover:brightness-110 transition-all shadow-sm shadow-blue-600/20 shrink-0 ${className}`}
     >
-      공식 신청 페이지 <ExternalLink className="w-4 h-4" />
+      {link.label} <ExternalLink className="w-4 h-4" />
     </a>
   )
 }
 
-async function ProgramDetail({ params }: Props) {
+async function ProgramDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
 
   let program: NormalizedProgram | null = null
@@ -127,6 +164,13 @@ async function ProgramDetail({ params }: Props) {
     )
   }
 
+  const statusInfo = classifyApplicationStatus({
+    period: program.period,
+    periodType: program.periodType,
+    title: program.title,
+    target: program.target,
+  })
+
   return (
     <>
       <div className="bg-white rounded-3xl shadow-[0_4px_24px_-4px_rgba(15,23,42,0.05)] border border-slate-200/80 overflow-hidden">
@@ -142,13 +186,21 @@ async function ProgramDetail({ params }: Props) {
               >
                 {program.sourceName}
               </span>
+              <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
+                {statusInfo.statusLabel}
+              </span>
+              {statusInfo.applicationTypeLabel && (
+                <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-rose-50 text-rose-700">
+                  {statusInfo.applicationTypeLabel}
+                </span>
+              )}
               {program.category && (
                 <span className="inline-flex items-center gap-1 text-xs font-medium px-3 py-1 rounded-full bg-slate-100 text-slate-600">
                   <Tag className="w-3 h-3" /> {program.category}
                 </span>
               )}
             </div>
-            {program.url && <OfficialApplyButton url={program.url} className="w-full sm:w-auto" />}
+            {program.officialLink && <OfficialApplyButton link={program.officialLink} className="w-full sm:w-auto" />}
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-3.5 leading-snug">
             {program.title}
@@ -209,12 +261,12 @@ async function ProgramDetail({ params }: Props) {
           )}
         </div>
 
-        {program.url && (
+        {program.officialLink && (
           <div className="p-6 sm:p-8 bg-slate-50/80 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <p className="text-xs text-slate-500">
               신청은 해당 기관 공식 페이지에서 진행됩니다.
             </p>
-            <OfficialApplyButton url={program.url} className="px-6 py-3" />
+            <OfficialApplyButton link={program.officialLink} className="px-6 py-3" />
           </div>
         )}
       </div>

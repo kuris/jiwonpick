@@ -1,7 +1,9 @@
 import Link from 'next/link'
+import { connection } from 'next/server'
 import { ArrowRight, Building2, Calendar } from 'lucide-react'
 import { fetchGov24Services } from '@/lib/api/gov24'
 import { fetchBizinfoPrograms } from '@/lib/api/bizinfo'
+import { classifyApplicationStatus } from '@/lib/eligibility/status'
 
 interface PreviewProgram {
   id: string
@@ -11,12 +13,15 @@ interface PreviewProgram {
   summary?: string
   organization?: string
   period?: string
+  statusLabel: string
+  status: string
 }
 
 /**
  * 정부24와 기업마당에서 최신 지원사업 최대 6건을 불러와 미리보기 카드로 렌더링합니다.
  */
 export async function LatestPrograms() {
+  await connection()
   const [gov24Res, bizinfoRes] = await Promise.allSettled([
     fetchGov24Services({ page: 1, perPage: 3 }),
     fetchBizinfoPrograms({ page: 1, pageSize: 3 }),
@@ -26,6 +31,12 @@ export async function LatestPrograms() {
 
   if (gov24Res.status === 'fulfilled') {
     for (const item of gov24Res.value.data.slice(0, 3)) {
+      const statusInfo = classifyApplicationStatus({
+        period: item.신청기한,
+        periodType: item.신청기한유형,
+        title: item.서비스명,
+        target: item.지원대상,
+      })
       items.push({
         id: `gov24_${item.서비스ID}`,
         source: 'gov24',
@@ -34,12 +45,19 @@ export async function LatestPrograms() {
         summary: item.서비스목적요약 || item.지원내용,
         organization: item.소관기관명,
         period: item.신청기한,
+        statusLabel: statusInfo.statusLabel,
+        status: statusInfo.status,
       })
     }
   }
 
   if (bizinfoRes.status === 'fulfilled') {
     for (const item of bizinfoRes.value.slice(0, 3)) {
+      const statusInfo = classifyApplicationStatus({
+        period: item.reqstBeginEndDe,
+        title: item.pblancNm,
+        target: item.trgetNm,
+      })
       items.push({
         id: `bizinfo_${item.pblancId}`,
         source: 'bizinfo',
@@ -48,6 +66,8 @@ export async function LatestPrograms() {
         summary: item.bsnsSumryCn,
         organization: item.jrsdInsttNm || item.excInsttNm,
         period: item.reqstBeginEndDe,
+        statusLabel: statusInfo.statusLabel,
+        status: statusInfo.status,
       })
     }
   }
@@ -73,15 +93,20 @@ export async function LatestPrograms() {
         >
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
-              <span
-                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                  item.source === 'gov24'
-                    ? 'bg-blue-50 text-blue-700'
-                    : 'bg-emerald-50 text-emerald-700'
-                }`}
-              >
-                {item.sourceName}
-              </span>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                    item.source === 'gov24'
+                      ? 'bg-blue-50 text-blue-700'
+                      : 'bg-emerald-50 text-emerald-700'
+                  }`}
+                >
+                  {item.sourceName}
+                </span>
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">
+                  {item.statusLabel}
+                </span>
+              </div>
               <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all shrink-0" />
             </div>
 
