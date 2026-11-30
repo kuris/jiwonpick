@@ -17,6 +17,8 @@ import {
 } from 'lucide-react'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
+import { BookmarkButton } from '@/components/BookmarkButton'
+import { recordSearchHistory } from '@/lib/user/preferences'
 
 interface SearchResult {
   id: string
@@ -225,6 +227,18 @@ function ProgramCard({
               상세 보기
             </Link>
           )}
+          <BookmarkButton
+            compact
+            program={{
+              id: item.id,
+              title: item.title,
+              sourceName: item.sourceName,
+              organization: item.organization,
+              period: item.statusInfo?.periodDisplay || item.period,
+              statusLabel: item.statusInfo?.statusLabel,
+              url: linkInfo?.url,
+            }}
+          />
         </div>
       </div>
     </div>
@@ -263,6 +277,16 @@ function SearchResults() {
         if (data.success) {
           setResults(data.data)
           setParsedQuery(data.parsedQuery || null)
+          const label =
+            query ||
+            (regionParam ? `${regionParam} 지원사업` : '')
+          if (label) {
+            recordSearchHistory({
+              query: label,
+              url: currentSearchUrl,
+              total: data.total,
+            }).catch(() => {})
+          }
         } else {
           setError(data.error || '검색 실패')
         }

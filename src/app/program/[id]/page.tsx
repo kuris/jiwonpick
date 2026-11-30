@@ -5,6 +5,7 @@ import { fetchGov24ServiceDetail } from '@/lib/api/gov24'
 import { fetchBizinfoProgramById } from '@/lib/api/bizinfo'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
+import { BookmarkButton } from '@/components/BookmarkButton'
 import { classifyApplicationStatus } from '@/lib/eligibility/status'
 import { resolveOfficialLink, type OfficialLinkInfo } from '@/lib/eligibility/links'
 
@@ -200,7 +201,20 @@ async function ProgramDetail({ params }: { params: Promise<{ id: string }> }) {
                 </span>
               )}
             </div>
-            {program.officialLink && <OfficialApplyButton link={program.officialLink} className="w-full sm:w-auto" />}
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <BookmarkButton
+                program={{
+                  id,
+                  title: program.title,
+                  sourceName: program.sourceName,
+                  organization: program.organization,
+                  period: statusInfo.periodDisplay,
+                  statusLabel: statusInfo.statusLabel,
+                  url: program.officialLink?.url,
+                }}
+              />
+              {program.officialLink && <OfficialApplyButton link={program.officialLink} className="flex-1 sm:flex-initial" />}
+            </div>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-3.5 leading-snug">
             {program.title}

@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
-import { CheckCircle2, LogOut } from 'lucide-react'
+import { CheckCircle2, LogOut, User as UserIcon } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
 /**
@@ -88,6 +89,14 @@ export function GoogleLoginButton() {
             )}
           </div>
         </div>
+
+        <Link
+          href="/mypage"
+          className="w-full h-11 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:brightness-110 transition-all"
+        >
+          <UserIcon className="w-4 h-4" />
+          내 검색이력 · 관심사업 보기
+        </Link>
 
         <button
           type="button"

@@ -55,11 +55,11 @@ function DesktopNavLinks({
       {user ? (
         <div className="flex items-center gap-2">
           <Link
-            href="/login"
+            href="/mypage"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200/70 transition-colors text-xs font-semibold"
           >
             <UserIcon className="w-3.5 h-3.5 text-blue-600" />
-            <span>{displayName || '내 계정'}</span>
+            <span>{displayName || '내 꿀정보'}</span>
           </Link>
           <button
             type="button"

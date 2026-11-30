@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Sparkles, ArrowRight } from 'lucide-react'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
+import { fetchUserGgulData, saveRecommendProfile } from '@/lib/user/preferences'
 
 const ageGroups = ['청소년', '청년(19-34)', '중장년(35-64)', '노인(65+)']
 const occupations = ['직장인', '자영업자', '소상공인', '예비창업자', '무직/구직', '학생', '농어업인']
@@ -24,6 +25,19 @@ export default function RecommendPage() {
     children: '',
   })
 
+  useEffect(() => {
+    fetchUserGgulData().then(({ userId, data }) => {
+      if (userId && data.profile) {
+        setForm({
+          age: data.profile.age || '',
+          region: data.profile.region || '',
+          occupation: data.profile.occupation || '',
+          children: data.profile.children || '',
+        })
+      }
+    })
+  }, [])
+
   function toggleField(field: keyof typeof form, value: string) {
     setForm((prev) => ({
       ...prev,
@@ -33,6 +47,7 @@ export default function RecommendPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    saveRecommendProfile(form).catch(() => {})
     const params = new URLSearchParams()
     params.set('mode', 'recommend')
     if (form.age) params.set('age', form.age)

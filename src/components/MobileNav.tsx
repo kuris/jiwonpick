@@ -10,7 +10,7 @@ const mobileLinks = [
   { href: '/search', label: '검색', icon: Search },
   { href: '/recommend', label: '맞춤', icon: Sparkles },
   { href: '/region', label: '지역', icon: MapPin },
-  { href: '/login', label: '내정보', icon: User },
+  { href: '/mypage', label: '내정보', icon: User },
 ]
 
 function MobileNavLinks({ activePath }: { activePath?: string | null }) {
