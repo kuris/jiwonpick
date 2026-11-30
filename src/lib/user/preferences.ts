@@ -26,6 +26,7 @@ export interface SavedRecommendProfile {
   children?: string
   maritalStatus?: string
   incomeLevel?: string
+  specialConditions?: string[]
   lowIncome?: boolean
   interestKeyword?: string
   updatedAt: string

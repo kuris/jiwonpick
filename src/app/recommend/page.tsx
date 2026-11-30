@@ -21,6 +21,14 @@ const maritalOptions = [
   { value: 'single', label: '미혼' },
   { value: 'married', label: '기혼' },
 ]
+const specialOptions = [
+  { value: '1인가구', label: '1인가구' },
+  { value: '무주택', label: '무주택 (월세·전세)' },
+  { value: '한부모', label: '한부모·조손' },
+  { value: '장애인', label: '장애인' },
+  { value: '다문화', label: '다문화가족' },
+  { value: '보훈', label: '국가유공자·보훈' },
+]
 const incomeOptions = [
   { value: '', label: '상관없음' },
   { value: '50', label: '기초생활 · 중위 50% 이하' },
@@ -41,6 +49,7 @@ export default function RecommendPage() {
     children: '',
     maritalStatus: '',
     incomeLevel: '',
+    specialConditions: [] as string[],
   })
 
   useEffect(() => {
@@ -53,10 +62,20 @@ export default function RecommendPage() {
           children: data.profile.children || '',
           maritalStatus: data.profile.maritalStatus || '',
           incomeLevel: data.profile.incomeLevel || (data.profile.lowIncome ? '90' : ''),
+          specialConditions: data.profile.specialConditions || [],
         })
       }
     })
   }, [])
+
+  function toggleSpecial(val: string) {
+    setForm((prev) => ({
+      ...prev,
+      specialConditions: prev.specialConditions.includes(val)
+        ? prev.specialConditions.filter((v) => v !== val)
+        : [...prev.specialConditions, val],
+    }))
+  }
 
   function toggleField(field: keyof typeof form, value: string) {
     setForm((prev) => ({
@@ -76,6 +95,9 @@ export default function RecommendPage() {
     if (form.children) params.set('children', form.children)
     if (form.maritalStatus) params.set('maritalStatus', form.maritalStatus)
     if (form.incomeLevel) params.set('incomeLevel', form.incomeLevel)
+    if (form.specialConditions.length > 0) {
+      params.set('special', form.specialConditions.join(','))
+    }
 
     const keywords: string[] = []
     if (form.age.includes('청소년')) keywords.push('청소년')
@@ -249,6 +271,29 @@ export default function RecommendPage() {
               onClose={() => setShowCalc(false)}
               onApply={(level) => setForm({ ...form, incomeLevel: level })}
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-bold text-slate-900 mb-3">추가 가구·상황 조건 (복수 선택)</label>
+            <div className="flex flex-wrap gap-2">
+              {specialOptions.map((opt) => {
+                const active = form.specialConditions.includes(opt.value)
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => toggleSpecial(opt.value)}
+                    className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer ${
+                      active
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm shadow-indigo-600/20'
+                        : 'bg-slate-50 text-slate-700 border-slate-200/80 hover:border-indigo-300 hover:bg-indigo-50/40'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                )
+              })}
+            </div>
           </div>
 
           <button

@@ -46,6 +46,14 @@ const MARITAL_OPTS = [
   { value: 'single', label: '미혼' },
   { value: 'married', label: '기혼' },
 ]
+const SPECIAL_OPTS = [
+  { value: '1인가구', label: '1인가구' },
+  { value: '무주택', label: '무주택' },
+  { value: '한부모', label: '한부모·조손' },
+  { value: '장애인', label: '장애인' },
+  { value: '다문화', label: '다문화' },
+  { value: '보훈', label: '보훈·유공자' },
+]
 
 interface BenefitItem {
   id: string
@@ -79,6 +87,9 @@ function buildProfileSearchUrl(p: SavedRecommendProfile): string {
   if (p.occupation) params.set('occupation', p.occupation)
   if (p.children) params.set('children', p.children)
   if (p.maritalStatus) params.set('maritalStatus', p.maritalStatus)
+  if (p.specialConditions && p.specialConditions.length > 0) {
+    params.set('special', p.specialConditions.join(','))
+  }
 
   const keywords: string[] = []
   if (p.exactAge?.trim()) {
@@ -116,6 +127,7 @@ export default function MyPage() {
     occupation: '',
     children: '',
     maritalStatus: '',
+    specialConditions: [] as string[],
     interestKeyword: '',
   })
 
@@ -165,6 +177,7 @@ export default function MyPage() {
             occupation: saved.occupation || '',
             children: saved.children || '',
             maritalStatus: saved.maritalStatus || '',
+            specialConditions: saved.specialConditions || [],
             interestKeyword: saved.interestKeyword || '',
           })
           loadMyBenefits(saved)
@@ -227,6 +240,8 @@ export default function MyPage() {
         profile.region ||
         profile.occupation ||
         profile.children ||
+        profile.maritalStatus ||
+        (profile.specialConditions && profile.specialConditions.length > 0) ||
         profile.interestKeyword)
   )
 
@@ -436,6 +451,38 @@ export default function MyPage() {
                     </div>
                   </div>
 
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      추가 가구·상황 조건 (복수 선택)
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {SPECIAL_OPTS.map((opt) => {
+                        const active = form.specialConditions.includes(opt.value)
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() =>
+                              setForm((prev) => ({
+                                ...prev,
+                                specialConditions: active
+                                  ? prev.specialConditions.filter((v) => v !== opt.value)
+                                  : [...prev.specialConditions, opt.value],
+                              }))
+                            }
+                            className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border cursor-pointer ${
+                              active
+                                ? 'bg-indigo-600 text-white border-indigo-600'
+                                : 'bg-white text-slate-700 border-slate-200'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+
                   <div className="flex justify-end pt-1">
                     <button
                       type="submit"
@@ -482,6 +529,14 @@ export default function MyPage() {
                           {profile.maritalStatus === 'married' ? '기혼' : '미혼'}
                         </span>
                       )}
+                      {profile.specialConditions?.map((cond) => (
+                        <span
+                          key={cond}
+                          className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold"
+                        >
+                          {cond}
+                        </span>
+                      ))}
                       {profile.interestKeyword && (
                         <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
                           # {profile.interestKeyword}

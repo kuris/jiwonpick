@@ -7,6 +7,7 @@ export interface RecommendProfile {
   occupation?: string
   children?: string
   maritalStatus?: string
+  specialConditions?: string[]
 }
 
 export type RecommendTier = 'matched' | 'region_only' | 'excluded'
@@ -136,9 +137,31 @@ export function evaluateRecommendation(params: {
     }
   }
 
-  // 지역만 맞고 나머지 선택 조건(연령/직업/자녀/혼인)의 직접적 일치 근거가 부족한 경우
+  // 6) 추가 가구·상황 조건 매칭
+  if (profile.specialConditions && profile.specialConditions.length > 0) {
+    const CONDITION_KEYWORDS: Record<string, { keywords: string[]; reason: string }> = {
+      '1인가구': { keywords: ['1인가구', '1인 가구', '단독가구', '독거'], reason: '1인가구 조건 포함' },
+      무주택: { keywords: ['무주택', '월세', '전세', '임대', '주거'], reason: '무주택·주거 조건 포함' },
+      한부모: { keywords: ['한부모', '조손', '미혼모', '미혼부'], reason: '한부모·조손 조건 포함' },
+      장애인: { keywords: ['장애인', '장애'], reason: '장애인 지원 포함' },
+      다문화: { keywords: ['다문화', '결혼이민', '외국인'], reason: '다문화가족 지원 포함' },
+      보훈: { keywords: ['보훈', '국가유공자', '유공자', '참전'], reason: '보훈·유공자 지원 포함' },
+    }
+    for (const cond of profile.specialConditions) {
+      const rule = CONDITION_KEYWORDS[cond]
+      if (rule && rule.keywords.some((k) => fullText.includes(k))) {
+        reasons.push(rule.reason)
+      }
+    }
+  }
+
+  // 지역만 맞고 나머지 선택 조건(연령/직업/자녀/혼인/추가조건)의 직접적 일치 근거가 부족한 경우
   const nonRegionSelected = Boolean(
-    profile.age || profile.occupation || profile.children || profile.maritalStatus
+    profile.age ||
+      profile.occupation ||
+      profile.children ||
+      profile.maritalStatus ||
+      (profile.specialConditions && profile.specialConditions.length > 0)
   )
   const nonRegionReasons = reasons.filter(
     (r) => !r.includes('거주 조건 일치') && !r.includes('전국 신청 가능')
