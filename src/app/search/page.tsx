@@ -292,6 +292,7 @@ function SearchResults() {
   const regionParam = searchParams.get('region') || ''
   const typeParam = searchParams.get('type') || 'all'
   const onlyApplyable = searchParams.get('onlyApplyable') === 'true'
+  const lowIncomeOnly = searchParams.get('lowIncome') === 'true'
   const mode = searchParams.get('mode') || ''
   const recAge = searchParams.get('age') || ''
   const recOccupation = searchParams.get('occupation') || ''
@@ -372,6 +373,13 @@ function SearchResults() {
     updateParams((p) => {
       if (onlyApplyable) p.delete('onlyApplyable')
       else p.set('onlyApplyable', 'true')
+    })
+  }
+
+  const toggleLowIncome = () => {
+    updateParams((p) => {
+      if (lowIncomeOnly) p.delete('lowIncome')
+      else p.set('lowIncome', 'true')
     })
   }
 
@@ -508,6 +516,18 @@ function SearchResults() {
           >
             <Filter className="w-3.5 h-3.5" />
             지금 신청 가능만 보기
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleLowIncome}
+            className={`inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+              lowIncomeOnly
+                ? 'bg-amber-600 text-white border-amber-600'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+            }`}
+          >
+            저소득(중위소득 90% 이하)
           </button>
         </div>
 

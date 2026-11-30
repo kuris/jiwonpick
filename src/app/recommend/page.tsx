@@ -23,6 +23,7 @@ export default function RecommendPage() {
     region: '',
     occupation: '',
     children: '',
+    lowIncome: false,
   })
 
   useEffect(() => {
@@ -33,6 +34,7 @@ export default function RecommendPage() {
           region: data.profile.region || '',
           occupation: data.profile.occupation || '',
           children: data.profile.children || '',
+          lowIncome: Boolean(data.profile.lowIncome),
         })
       }
     })
@@ -54,6 +56,7 @@ export default function RecommendPage() {
     if (form.region) params.set('region', form.region)
     if (form.occupation) params.set('occupation', form.occupation)
     if (form.children) params.set('children', form.children)
+    if (form.lowIncome) params.set('lowIncome', 'true')
 
     const keywords: string[] = []
     if (form.age.includes('청소년')) keywords.push('청소년')
@@ -171,6 +174,34 @@ export default function RecommendPage() {
                   {opt.label}
                 </button>
               ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-bold text-slate-900 mb-3">소득 조건 (선택)</label>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setForm({ ...form, lowIncome: false })}
+                className={`px-4 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer ${
+                  !form.lowIncome
+                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-600/20'
+                    : 'bg-slate-50 text-slate-700 border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/40'
+                }`}
+              >
+                상관없음
+              </button>
+              <button
+                type="button"
+                onClick={() => setForm({ ...form, lowIncome: true })}
+                className={`px-4 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer ${
+                  form.lowIncome
+                    ? 'bg-amber-600 text-white border-amber-600 shadow-sm shadow-amber-600/20'
+                    : 'bg-slate-50 text-slate-700 border-slate-200/80 hover:border-amber-300 hover:bg-amber-50/40'
+                }`}
+              >
+                저소득 (중위소득 90% 이하·기초·차상위)
+              </button>
             </div>
           </div>
 

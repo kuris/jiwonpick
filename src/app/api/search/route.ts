@@ -107,6 +107,16 @@ function countTokenMatches(item: SearchItem, tokens: string[]): number {
   }, 0)
 }
 
+const LOW_INCOME_RE =
+  /(?:저소득|기초생활|생계급여|의료급여|주거급여|교육급여|차상위|수급자|한부모|조손|중위소득\s*(?:[1-9]\d?|100)%)/
+
+function isLowIncomeProgram(item: SearchItem): boolean {
+  const haystack = [item.title, item.summary, item.target, item.criteria]
+    .filter(Boolean)
+    .join(' ')
+  return LOW_INCOME_RE.test(haystack)
+}
+
 const AGE_STATUS_PRIORITY: Record<AgeEvaluation['status'], number> = {
   matched: 0,
   partial: 1,
@@ -120,6 +130,7 @@ export async function GET(request: NextRequest) {
   const rawQ = searchParams.get('q')?.trim() || ''
   const explicitRegion = searchParams.get('region')?.trim() || ''
   const onlyApplyable = searchParams.get('onlyApplyable') === 'true'
+  const lowIncomeOnly = searchParams.get('lowIncome') === 'true'
   const source = searchParams.get('source') || 'all'
   const typeFilter = (searchParams.get('type') || 'all') as 'all' | ItemType
   const page = parseInt(searchParams.get('page') || '1', 10)
@@ -151,6 +162,8 @@ export async function GET(request: NextRequest) {
   const fetchKeywords =
     tokens.length > 0
       ? expandTokens(tokens)
+      : lowIncomeOnly
+      ? ['저소득', '기초생활', '차상위', '중위소득']
       : activeSigungu
       ? [activeSigungu]
       : activeRegion
@@ -509,9 +522,12 @@ export async function GET(request: NextRequest) {
       results = recommended
     }
 
-    // 6) '지금 신청 가능' 필터 (신규 신청 확인된 공고만)
+    // 6) '지금 신청 가능' 및 '저소득' 필터
     if (onlyApplyable) {
       results = results.filter((item) => item.statusInfo.isNewApplyable)
+    }
+    if (lowIncomeOnly) {
+      results = results.filter(isLowIncomeProgram)
     }
 
     // 7) 키워드 필터 (문화행사/복지/장학금 등 추가 데이터도 키워드 관련성 반영)
