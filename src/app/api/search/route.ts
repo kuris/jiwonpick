@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { fetchGov24Services } from '@/lib/api/gov24'
 import { fetchBizinfoPrograms } from '@/lib/api/bizinfo'
+import { fetchKosafPrograms } from '@/lib/api/kosaf'
+import { fetchSswisResources } from '@/lib/api/sswis'
+import {
+  doesEventOverlapWeek,
+  fetchSeoulCulturalEvents,
+} from '@/lib/api/seoulEvents'
 import {
   evaluateAgeEligibility,
   parseSearchQuery,
@@ -21,10 +27,13 @@ import {
   type RecommendTier,
 } from '@/lib/eligibility/recommend'
 
+export type ItemType = 'benefit' | 'scholarship' | 'welfare' | 'culture'
+
 interface SearchItem {
   id: string
-  source: 'gov24' | 'bizinfo'
+  source: 'gov24' | 'bizinfo' | 'kosaf' | 'sswis' | 'seoul'
   sourceName: string
+  itemType: ItemType
   title: string
   summary?: string
   target?: string
@@ -34,6 +43,11 @@ interface SearchItem {
   period?: string
   periodType?: string
   category?: string
+  amount?: string
+  place?: string
+  isFree?: boolean
+  isLoan?: boolean
+  dataReferenceDate?: string
   method?: string
   url?: string
   officialLink: OfficialLinkInfo | null
@@ -79,6 +93,8 @@ function countTokenMatches(item: SearchItem, tokens: string[]): number {
     item.target,
     item.organization,
     item.category,
+    item.place,
+    item.regionInfo.displayLabel,
   ]
     .filter(Boolean)
     .join(' ')
@@ -105,9 +121,9 @@ export async function GET(request: NextRequest) {
   const explicitRegion = searchParams.get('region')?.trim() || ''
   const onlyApplyable = searchParams.get('onlyApplyable') === 'true'
   const source = searchParams.get('source') || 'all'
+  const typeFilter = (searchParams.get('type') || 'all') as 'all' | ItemType
   const page = parseInt(searchParams.get('page') || '1', 10)
 
-  // 맞춤 추천 전용 파라미터
   const recMode = searchParams.get('mode') === 'recommend'
   const recAge = searchParams.get('age')?.trim() || ''
   const recOccupation = searchParams.get('occupation')?.trim() || ''
@@ -115,16 +131,33 @@ export async function GET(request: NextRequest) {
 
   const parsed = parseSearchQuery(rawQ)
   const activeRegion = explicitRegion || parsed.regionFilter || ''
+  const activeSigungu = parsed.sigunguFilter || ''
   const tokens = parsed.remainingKeywords.slice(0, 5)
 
-  // 나이 단독 검색('40세', '40대')일 때는 광범위 풀을 불러와 자격 조건으로 필터링
+  const isScholarshipQuery =
+    typeFilter === 'scholarship' ||
+    tokens.some((t) => /장학|학자금/.test(t))
+  const isPrivateScholarshipQuery = rawQ.includes('민간') && isScholarshipQuery
+  const isCultureQuery =
+    typeFilter === 'culture' ||
+    parsed.thisWeekFilter ||
+    parsed.freeOnlyFilter ||
+    tokens.some((t) => /행사|공연|전시|문화|체험/.test(t))
+  const isWelfareQuery =
+    typeFilter === 'welfare' ||
+    tokens.some((t) => /복지|자원|시설/.test(t))
+
   const isBroadAgeOnly = Boolean(parsed.ageFilter) && tokens.length === 0
   const fetchKeywords =
     tokens.length > 0
       ? expandTokens(tokens)
+      : activeSigungu
+      ? [activeSigungu]
       : activeRegion
       ? [activeRegion]
       : ['']
+
+  const sourceStatus: Record<string, { available: boolean; reason?: string }> = {}
 
   try {
     const itemMap = new Map<string, SearchItem>()
@@ -147,6 +180,7 @@ export async function GET(request: NextRequest) {
           id,
           source: 'gov24',
           sourceName: '행정안전부 공공서비스',
+          itemType: 'benefit',
           title,
           summary,
           target,
@@ -190,6 +224,7 @@ export async function GET(request: NextRequest) {
           id,
           source: 'bizinfo',
           sourceName: '기업마당',
+          itemType: 'benefit',
           title,
           summary,
           target,
@@ -204,7 +239,11 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    if (source === 'all' || source === 'gov24') {
+    // 1) 정부24 & 기업마당
+    const includeGovBiz =
+      typeFilter === 'all' || typeFilter === 'benefit'
+
+    if (includeGovBiz && (source === 'all' || source === 'gov24')) {
       if (isBroadAgeOnly || recMode) {
         for (const p of [1, 2, 3]) {
           tasks.push(
@@ -226,7 +265,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    if (source === 'all' || source === 'bizinfo') {
+    if (includeGovBiz && (source === 'all' || source === 'bizinfo')) {
       if (isBroadAgeOnly || recMode) {
         tasks.push(
           fetchBizinfoPrograms({ page: 1, pageSize: 100 })
@@ -245,18 +284,189 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    // 2) 한국장학재단 학자금지원정보
+    if (
+      (typeFilter === 'all' || typeFilter === 'scholarship') &&
+      (source === 'all' || source === 'kosaf')
+    ) {
+      tasks.push(
+        fetchKosafPrograms().then((res) => {
+          sourceStatus.kosaf = { available: res.available, reason: res.reason }
+          for (const item of res.items) {
+            const officialLink = resolveOfficialLink({
+              announcementUrl: item.url || 'https://www.kosaf.go.kr',
+            })
+            itemMap.set(item.id, {
+              id: item.id,
+              source: 'kosaf',
+              sourceName: '한국장학재단',
+              itemType: 'scholarship',
+              title: item.productName,
+              summary: [item.target, item.amount ? `지원금액: ${item.amount}` : '']
+                .filter(Boolean)
+                .join(' · '),
+              target: item.target,
+              organization: item.organization,
+              period: item.period,
+              category: item.badgeLabel,
+              amount: item.amount,
+              isLoan: item.isLoan,
+              dataReferenceDate: item.dataReferenceDate,
+              url: officialLink?.url,
+              officialLink,
+              regionInfo: extractRegionInfo({
+                organization: item.organization,
+                orgType: item.orgType,
+                title: item.productName,
+                target: item.target,
+              }),
+              statusInfo: classifyApplicationStatus({
+                period: item.period,
+                title: item.productName,
+                target: item.target,
+              }),
+            })
+          }
+        })
+      )
+    }
+
+    // 3) 한국사회보장정보원 자원정보서비스 (민간 복지)
+    if (
+      (typeFilter === 'all' || typeFilter === 'welfare') &&
+      (source === 'all' || source === 'sswis')
+    ) {
+      tasks.push(
+        fetchSswisResources({ sigungu: activeSigungu || undefined }).then((res) => {
+          sourceStatus.sswis = { available: res.available, reason: res.reason }
+          for (const item of res.items) {
+            const officialLink = resolveOfficialLink({
+              announcementUrl: item.homepage,
+            })
+            itemMap.set(item.id, {
+              id: item.id,
+              source: 'sswis',
+              sourceName: '사회보장정보원 자원정보',
+              itemType: 'welfare',
+              title: `${item.facilityName} - ${item.serviceName}`,
+              summary: [item.address, item.phone ? `문의: ${item.phone}` : '']
+                .filter(Boolean)
+                .join(' · '),
+              organization: item.facilityName,
+              category: '민간 복지시설',
+              url: officialLink?.url,
+              officialLink: officialLink
+                ? { ...officialLink, label: '기관 홈페이지 보기' }
+                : null,
+              regionInfo: {
+                sido: item.sido || null,
+                sigungu: item.sigungu || null,
+                displayLabel: [item.sido, item.sigungu].filter(Boolean).join(' ') || '지역 확인 필요',
+              },
+              statusInfo: {
+                status: 'check_org',
+                statusLabel: officialLink ? '기관 홈페이지 보기' : '기관에 문의',
+                applicationType: 'unknown',
+                applicationTypeLabel: null,
+                isNewApplyable: false,
+                periodDisplay: '접수 일정 기관 문의',
+              },
+            })
+          }
+        })
+      )
+    }
+
+    // 4) 서울시 문화행사 정보 (무료 공연·전시·체험)
+    if (
+      (typeFilter === 'all' || typeFilter === 'culture') &&
+      (source === 'all' || source === 'seoul')
+    ) {
+      tasks.push(
+        fetchSeoulCulturalEvents({
+          onlyFree: parsed.freeOnlyFilter,
+          guname: activeSigungu || undefined,
+        }).then((res) => {
+          sourceStatus.seoul = {
+            available: res.items.length > 0 || !res.reason,
+            reason: res.usingSampleKey
+              ? 'SEOUL_OPEN_API_KEY 미설정으로 샘플(최대 5건) 조회 중'
+              : res.reason,
+          }
+          for (const item of res.items) {
+            if (parsed.thisWeekFilter && !doesEventOverlapWeek(item.strtDate, item.endDate)) {
+              continue
+            }
+            const officialLink = resolveOfficialLink({
+              announcementUrl: item.url,
+            })
+            itemMap.set(item.id, {
+              id: item.id,
+              source: 'seoul',
+              sourceName: '서울시 문화행사',
+              itemType: 'culture',
+              title: item.title,
+              summary: [
+                item.place ? `장소: ${item.place}` : '',
+                item.useTrgt ? `대상: ${item.useTrgt}` : '',
+                item.useFee ? `요금: ${item.useFee}` : '',
+              ]
+                .filter(Boolean)
+                .join(' · '),
+              target: item.useTrgt,
+              organization: item.orgName,
+              period: item.dateText,
+              category: item.codename,
+              place: item.place,
+              isFree: item.isFree,
+              url: officialLink?.url,
+              officialLink,
+              regionInfo: {
+                sido: '서울',
+                sigungu: item.guname || null,
+                displayLabel: item.guname ? `서울 ${item.guname}` : '서울',
+              },
+              statusInfo: {
+                status: 'check_org',
+                statusLabel: item.isFree ? '무료 행사' : '유료 행사',
+                applicationType: 'unknown',
+                applicationTypeLabel: null,
+                isNewApplyable: false,
+                periodDisplay: item.dateText || '행사 일정 확인 필요',
+              },
+            })
+          }
+        })
+      )
+    }
+
     await Promise.all(tasks)
 
     let results = Array.from(itemMap.values())
 
-    // 1) 지역 필터 적용 (지정된 경우 해당 지역 + 전국 공고)
-    if (activeRegion) {
-      results = results.filter((item) =>
-        matchesRegionFilter(item.regionInfo, activeRegion, true)
+    // 1) 유형 필터
+    if (typeFilter !== 'all') {
+      results = results.filter((item) => item.itemType === typeFilter)
+    }
+
+    // 2) 장학금 검색 시 학자금 대출 제외, 민간 장학금 검색 시 민간재단 우선/필터
+    if (isScholarshipQuery && !rawQ.includes('대출')) {
+      results = results.filter((item) => !item.isLoan)
+    }
+    if (isPrivateScholarshipQuery) {
+      results = results.filter(
+        (item) => item.itemType === 'scholarship' && item.category === '민간 장학금'
       )
     }
 
-    // 2) 나이 조건 평가 및 불일치 공고 제외
+    // 3) 지역(시도 + 시군구) 필터
+    if (activeRegion || activeSigungu) {
+      results = results.filter((item) =>
+        matchesRegionFilter(item.regionInfo, activeRegion, true, activeSigungu)
+      )
+    }
+
+    // 4) 나이 조건 평가 (연령 조건 확인되는 데이터 적용, 불일치 제외)
     if (parsed.ageFilter) {
       const evaluated: SearchItem[] = []
       for (const item of results) {
@@ -271,7 +481,7 @@ export async function GET(request: NextRequest) {
       results = evaluated
     }
 
-    // 3) 맞춤 추천 평가 (충돌 공고 제외 + 추천 이유/지역만 일치 구분)
+    // 5) 맞춤 추천 평가
     if (recMode) {
       const recommended: SearchItem[] = []
       for (const item of results) {
@@ -299,12 +509,22 @@ export async function GET(request: NextRequest) {
       results = recommended
     }
 
-    // 4) '지금 신청 가능' 필터 (신규 신청 가능한 접수 중 / 상시만)
+    // 6) '지금 신청 가능' 필터 (신규 신청 확인된 공고만)
     if (onlyApplyable) {
       results = results.filter((item) => item.statusInfo.isNewApplyable)
     }
 
-    // 5) 정렬: 나이 일치도 -> 맞춤 티어 -> 신규 신청 가능 우선 -> 키워드 일치도 -> 지역 직접 일치
+    // 7) 키워드 필터 (문화행사/복지/장학금 등 추가 데이터도 키워드 관련성 반영)
+    if (tokens.length > 0 && !isCultureQuery && !isWelfareQuery) {
+      results = results.filter(
+        (item) =>
+          item.source === 'gov24' ||
+          item.source === 'bizinfo' ||
+          countTokenMatches(item, tokens) > 0
+      )
+    }
+
+    // 8) 정렬
     results.sort((a, b) => {
       if (parsed.ageFilter && a.ageEval && b.ageEval) {
         const ageDiff =
@@ -326,6 +546,12 @@ export async function GET(request: NextRequest) {
         if (tokenDiff !== 0) return tokenDiff
       }
 
+      if (activeSigungu) {
+        const aSg = a.regionInfo.sigungu === activeSigungu ? 1 : 0
+        const bSg = b.regionInfo.sigungu === activeSigungu ? 1 : 0
+        if (aSg !== bSg) return bSg - aSg
+      }
+
       if (activeRegion) {
         const aExact = a.regionInfo.sido === activeRegion ? 1 : 0
         const bExact = b.regionInfo.sido === activeRegion ? 1 : 0
@@ -343,8 +569,12 @@ export async function GET(request: NextRequest) {
         ageLabel: parsed.ageFilter?.label || null,
         ageRawToken: parsed.ageFilter?.rawToken || null,
         region: activeRegion || null,
+        sigungu: activeSigungu || null,
+        thisWeek: parsed.thisWeekFilter,
+        freeOnly: parsed.freeOnlyFilter,
         keywords: tokens,
       },
+      sourceStatus,
       data: results,
     })
   } catch (error) {

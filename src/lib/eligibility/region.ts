@@ -87,13 +87,20 @@ export function extractRegionInfo(params: {
 }
 
 /**
- * 공고가 사용자가 선택한 지역(예: '서울')에 해당하는지 확인합니다.
+ * 공고가 사용자가 선택한 지역(시·도 또는 시·군·구)에 해당하는지 확인합니다.
  */
 export function matchesRegionFilter(
   regionInfo: RegionInfo,
   selectedRegion: string,
-  includeNationwide = true
+  includeNationwide = true,
+  selectedSigungu = ''
 ): boolean {
+  if (selectedSigungu) {
+    return (
+      regionInfo.sigungu === selectedSigungu ||
+      regionInfo.displayLabel.includes(selectedSigungu)
+    )
+  }
   if (!selectedRegion) return true
   if (regionInfo.sido === selectedRegion) return true
   if (includeNationwide && regionInfo.sido === '전국') return true

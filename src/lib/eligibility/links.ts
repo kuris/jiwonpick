@@ -9,6 +9,8 @@ const HOST_LABELS: Array<{ match: RegExp; label: string }> = [
   { match: /bokjiro\.go\.kr/i, label: '복지로에서 확인' },
   { match: /gov\.kr/i, label: '정부24에서 확인' },
   { match: /bizinfo\.go\.kr/i, label: '기업마당에서 확인' },
+  { match: /kosaf\.go\.kr/i, label: '한국장학재단에서 확인' },
+  { match: /culture\.seoul\.go\.kr/i, label: '서울문화포털에서 확인' },
   { match: /work24\.go\.kr|work\.go\.kr/i, label: '고용24에서 확인' },
   { match: /sbiz\.or\.kr/i, label: '소상공인마당에서 확인' },
   { match: /k-startup\.go\.kr/i, label: 'K-Startup에서 확인' },

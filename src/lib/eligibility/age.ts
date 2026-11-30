@@ -48,15 +48,25 @@ export interface ParsedSearchQuery {
   rawQuery: string
   ageFilter: AgeFilter | null
   regionFilter: string | null
+  sigunguFilter: string | null
+  thisWeekFilter: boolean
+  freeOnlyFilter: boolean
   remainingKeywords: string[]
 }
 
 /**
- * 검색어에서 나이 조건('40세', '만 40세', '40살', '40대'), 지역 조건, 나머지 키워드를 분리합니다.
+ * 검색어에서 나이 조건('40세', '만 40세', '40살', '40대'), 지역/시군구, 주간/무료 조건, 나머지 키워드를 분리합니다.
  */
 export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
   let working = rawQuery.trim()
   let ageFilter: AgeFilter | null = null
+  let thisWeekFilter = false
+  let freeOnlyFilter = false
+
+  if (/이번\s*주/.test(working)) {
+    thisWeekFilter = true
+    working = working.replace(/이번\s*주/g, ' ').trim()
+  }
 
   // 1) '40대' (10대~90대)
   const decadeMatch = working.match(/(?:^|\s)([1-9]0)\s*대(?=\s|$)/)
@@ -90,15 +100,22 @@ export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
     }
   }
 
-  // 3) 지역 키워드 추출
+  // 3) 지역(시도/시군구) 및 무료 키워드 추출
   const tokens = working.split(/\s+/).filter(Boolean)
   let regionFilter: string | null = null
+  let sigunguFilter: string | null = null
   const remainingKeywords: string[] = []
 
   for (const token of tokens) {
+    if (token === '무료') {
+      freeOnlyFilter = true
+      continue
+    }
     const normalizedRegion = REGION_ALIAS_MAP[token]
     if (!regionFilter && normalizedRegion) {
       regionFilter = normalizedRegion
+    } else if (!sigunguFilter && /^[가-힣]{1,6}(?:구|군|시)$/.test(token)) {
+      sigunguFilter = token
     } else {
       remainingKeywords.push(token)
     }
@@ -108,6 +125,9 @@ export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
     rawQuery: rawQuery.trim(),
     ageFilter,
     regionFilter,
+    sigunguFilter,
+    thisWeekFilter,
+    freeOnlyFilter,
     remainingKeywords,
   }
 }

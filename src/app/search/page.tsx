@@ -24,12 +24,17 @@ interface SearchResult {
   id: string
   source: string
   sourceName: string
+  itemType?: 'benefit' | 'scholarship' | 'welfare' | 'culture'
   title: string
   summary?: string
   target?: string
   organization?: string
   period?: string
   category?: string
+  amount?: string
+  place?: string
+  isFree?: boolean
+  dataReferenceDate?: string
   url?: string
   officialLink?: {
     url: string
@@ -64,8 +69,19 @@ interface ParsedQueryInfo {
   ageLabel: string | null
   ageRawToken: string | null
   region: string | null
+  sigungu?: string | null
+  thisWeek?: boolean
+  freeOnly?: boolean
   keywords: string[]
 }
+
+const TYPE_TABS = [
+  { value: 'all', label: '전체' },
+  { value: 'benefit', label: '정부 혜택' },
+  { value: 'scholarship', label: '장학금·학자금' },
+  { value: 'welfare', label: '민간 복지' },
+  { value: 'culture', label: '무료 문화행사' },
+] as const
 
 const STATUS_BADGE_STYLE: Record<string, string> = {
   open: 'bg-emerald-50 text-emerald-700 border-emerald-200/70',
@@ -129,6 +145,24 @@ function ProgramCard({
                 }`}
               >
                 {item.statusInfo.applicationTypeLabel}
+              </span>
+            )}
+
+            {item.category && (
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">
+                {item.category}
+              </span>
+            )}
+
+            {typeof item.isFree === 'boolean' && (
+              <span
+                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                  item.isFree
+                    ? 'bg-emerald-50 text-emerald-700'
+                    : 'bg-slate-100 text-slate-600'
+                }`}
+              >
+                {item.isFree ? '무료' : '유료'}
               </span>
             )}
 
@@ -206,6 +240,11 @@ function ProgramCard({
                 {item.statusInfo?.periodDisplay || item.period}
               </span>
             )}
+            {item.dataReferenceDate && (
+              <span className="text-slate-400">
+                기준일: {item.dataReferenceDate}
+              </span>
+            )}
           </div>
         </div>
 
@@ -251,6 +290,7 @@ function SearchResults() {
 
   const query = searchParams.get('q') || ''
   const regionParam = searchParams.get('region') || ''
+  const typeParam = searchParams.get('type') || 'all'
   const onlyApplyable = searchParams.get('onlyApplyable') === 'true'
   const mode = searchParams.get('mode') || ''
   const recAge = searchParams.get('age') || ''
@@ -376,8 +416,49 @@ function SearchResults() {
           )}
         </div>
 
+        {/* 유형별 탭 */}
+        <div className="flex flex-wrap items-center gap-1.5 mb-4">
+          {TYPE_TABS.map((tab) => {
+            const active = typeParam === tab.value
+            return (
+              <button
+                key={tab.value}
+                type="button"
+                onClick={() =>
+                  updateParams((p) => {
+                    if (tab.value === 'all') p.delete('type')
+                    else p.set('type', tab.value)
+                  })
+                }
+                className={`min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                  active
+                    ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                {tab.label}
+              </button>
+            )
+          })}
+        </div>
+
         {/* 적용 조건 및 필터 바 (모바일 대응) */}
         <div className="flex flex-wrap items-center gap-2 mb-6">
+          {parsedQuery?.sigungu && (
+            <span className="inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700">
+              시·군·구: {parsedQuery.sigungu}
+            </span>
+          )}
+          {parsedQuery?.thisWeek && (
+            <span className="inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-700">
+              이번 주 일정
+            </span>
+          )}
+          {parsedQuery?.freeOnly && (
+            <span className="inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700">
+              무료만 보기
+            </span>
+          )}
           {parsedQuery?.ageLabel && (
             <button
               type="button"
