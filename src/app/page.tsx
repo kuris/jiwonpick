@@ -20,6 +20,7 @@ import { Footer } from '@/components/Footer'
 import { LatestPrograms, LatestProgramsSkeleton } from '@/components/LatestPrograms'
 import { FloatingIcons } from '@/components/FloatingIcons'
 import { HomeKeywordChips } from '@/components/HomeKeywordChips'
+import { SituationFeedWidget } from '@/components/SituationFeedWidget'
 
 const categories = [
   { name: '청년', hint: '월세·취업', icon: Users, color: 'bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white' },
@@ -50,6 +51,7 @@ export default function HomePage() {
       />
 
       <FloatingIcons />
+      <SituationFeedWidget />
 
       <Header />
 

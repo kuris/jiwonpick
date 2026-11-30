@@ -99,9 +99,27 @@ body {
   will-change: transform, opacity;
 }
 
+@keyframes chat-scroll-up {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+.animate-chat-scroll {
+  animation: chat-scroll-up 22s linear infinite;
+}
+
+.animate-chat-scroll:hover {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-drift,
-  .animate-float-drift-gentle {
+  .animate-float-drift-gentle,
+  .animate-chat-scroll {
     animation: none;
     display: none;
   }
