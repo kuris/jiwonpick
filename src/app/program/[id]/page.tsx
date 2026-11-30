@@ -95,6 +95,19 @@ async function loadProgram(id: string): Promise<NormalizedProgram | null> {
   return null
 }
 
+function OfficialApplyButton({ url, className = '' }: { url: string; className?: string }) {
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold rounded-xl hover:brightness-110 transition-all shadow-sm shadow-blue-600/20 shrink-0 ${className}`}
+    >
+      공식 신청 페이지 <ExternalLink className="w-4 h-4" />
+    </a>
+  )
+}
+
 async function ProgramDetail({ params }: Props) {
   const { id } = await params
 
@@ -118,21 +131,24 @@ async function ProgramDetail({ params }: Props) {
     <>
       <div className="bg-white rounded-3xl shadow-[0_4px_24px_-4px_rgba(15,23,42,0.05)] border border-slate-200/80 overflow-hidden">
         <div className="p-6 sm:p-8 border-b border-slate-100">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-block text-xs font-semibold px-3 py-1 rounded-full ${
-                program.source === 'gov24'
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'bg-emerald-50 text-emerald-700'
-              }`}
-            >
-              {program.sourceName}
-            </span>
-            {program.category && (
-              <span className="inline-flex items-center gap-1 text-xs font-medium px-3 py-1 rounded-full bg-slate-100 text-slate-600">
-                <Tag className="w-3 h-3" /> {program.category}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-block text-xs font-semibold px-3 py-1 rounded-full ${
+                  program.source === 'gov24'
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'bg-emerald-50 text-emerald-700'
+                }`}
+              >
+                {program.sourceName}
               </span>
-            )}
+              {program.category && (
+                <span className="inline-flex items-center gap-1 text-xs font-medium px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+                  <Tag className="w-3 h-3" /> {program.category}
+                </span>
+              )}
+            </div>
+            {program.url && <OfficialApplyButton url={program.url} className="w-full sm:w-auto" />}
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-3.5 leading-snug">
             {program.title}
@@ -198,14 +214,7 @@ async function ProgramDetail({ params }: Props) {
             <p className="text-xs text-slate-500">
               신청은 해당 기관 공식 페이지에서 진행됩니다.
             </p>
-            <a
-              href={program.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold rounded-xl hover:brightness-110 transition-all shadow-sm shadow-blue-600/20"
-            >
-              공식 신청 페이지 <ExternalLink className="w-4 h-4" />
-            </a>
+            <OfficialApplyButton url={program.url} className="px-6 py-3" />
           </div>
         )}
       </div>
