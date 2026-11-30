@@ -31,9 +31,15 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <head>
+        <link
+          rel="stylesheet"
+          as="style"
+          crossOrigin="anonymous"
+          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+        />
         <AdSenseScript />
       </head>
-      <body className="min-h-screen bg-white text-gray-900 antialiased pb-16 md:pb-0">
+      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased pb-20 md:pb-0 selection:bg-blue-600 selection:text-white">
         {children}
         <MobileNav />
       </body>

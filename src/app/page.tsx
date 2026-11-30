@@ -1,128 +1,194 @@
-import { Search, Users, Briefcase, Home, GraduationCap, Heart, Store, Rocket } from 'lucide-react'
+import {
+  Search,
+  Users,
+  Briefcase,
+  Home,
+  GraduationCap,
+  Heart,
+  Store,
+  Rocket,
+  Sparkles,
+  MapPin,
+  ArrowRight,
+  Compass,
+  SlidersHorizontal,
+} from 'lucide-react'
 import Link from 'next/link'
+import { Header } from '@/components/Header'
+import { Footer } from '@/components/Footer'
 
 const categories = [
-  { slug: 'youth', name: '청년', icon: Users },
-  { slug: 'middle', name: '중장년', icon: Users },
-  { slug: 'senior', name: '노인', icon: Heart },
-  { slug: 'worker', name: '직장인', icon: Briefcase },
-  { slug: 'smallbiz', name: '소상공인', icon: Store },
-  { slug: 'startup', name: '예비창업자', icon: Rocket },
-  { slug: 'education', name: '교육', icon: GraduationCap },
-  { slug: 'housing', name: '주거', icon: Home },
+  { name: '청년', icon: Users, color: 'bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white' },
+  { name: '중장년', icon: Compass, color: 'bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white' },
+  { name: '노인', icon: Heart, color: 'bg-rose-50 text-rose-600 group-hover:bg-rose-600 group-hover:text-white' },
+  { name: '직장인', icon: Briefcase, color: 'bg-slate-100 text-slate-700 group-hover:bg-slate-800 group-hover:text-white' },
+  { name: '소상공인', icon: Store, color: 'bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white' },
+  { name: '예비창업자', icon: Rocket, color: 'bg-violet-50 text-violet-600 group-hover:bg-violet-600 group-hover:text-white' },
+  { name: '교육', icon: GraduationCap, color: 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white' },
+  { name: '주거', icon: Home, color: 'bg-sky-50 text-sky-600 group-hover:bg-sky-600 group-hover:text-white' },
 ]
 
 const recommendedKeywords = [
-  '다자녀', '생활비', '소상공인', '창업지원금', '청년월세', '교육비', '중장년', '주거지원'
+  '다자녀', '생활비', '소상공인', '창업지원금', '청년월세', '교육비', '중장년', '주거지원',
 ]
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
-      {/* Header */}
-      <header className="border-b bg-white/80 backdrop-blur sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">지</div>
-            <span className="font-bold text-xl text-blue-900">지원픽</span>
-          </Link>
-          <nav className="hidden md:flex items-center gap-6 text-sm">
-            <Link href="/search" className="hover:text-blue-600">통합검색</Link>
-            <Link href="/recommend" className="hover:text-blue-600">맞춤 혜택</Link>
-            <Link href="/region" className="hover:text-blue-600">지역별 지원</Link>
-            <Link href="/login" className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">로그인</Link>
-          </nav>
-        </div>
-      </header>
+    <div className="min-h-screen flex flex-col bg-slate-50 relative overflow-x-hidden">
+      {/* Subtle Ambient Background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-gradient-to-b from-blue-50/90 via-indigo-50/40 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[720px] h-[360px] rounded-full bg-gradient-to-r from-blue-200/30 via-indigo-200/25 to-sky-200/30 blur-3xl"
+      />
 
-      {/* Hero */}
-      <main className="max-w-4xl mx-auto px-4 pt-16 pb-12">
-        <div className="text-center mb-10">
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">
-            나에게 맞는 정부 지원금, 한 번에.
+      <Header />
+
+      <main className="relative flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-12">
+        {/* Hero */}
+        <section className="text-center max-w-2xl mx-auto mb-10">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-slate-200/80 shadow-xs text-xs font-medium text-slate-600 mb-6">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            정부24 · 기업마당 공공데이터 통합 검색
+          </div>
+
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.2] mb-4">
+            나에게 맞는 정부 지원금,{' '}
+            <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              한 번에.
+            </span>
           </h1>
-          <p className="text-gray-600 text-lg">
-            몰라서 놓치는 지원 혜택이 없도록.
+          <p className="text-slate-500 text-base sm:text-lg leading-relaxed">
+            몰라서 놓치는 지원 혜택이 없도록, 흩어진 공고를 쉽고 빠르게 찾아보세요.
           </p>
-        </div>
+        </section>
 
         {/* Search */}
-        <form action="/search" className="relative max-w-2xl mx-auto mb-8">
-          <input
-            type="text"
-            name="q"
-            placeholder="어떤 지원사업을 찾으시나요?"
-            className="w-full h-14 pl-5 pr-14 text-lg rounded-2xl border-2 border-blue-200 focus:border-blue-500 focus:outline-none shadow-lg"
-          />
-          <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700">
-            <Search className="w-5 h-5" />
-          </button>
-        </form>
-
-        {/* Recommended Keywords */}
-        <div className="flex flex-wrap justify-center gap-2 mb-12">
-          {recommendedKeywords.map((kw) => (
-            <Link
-              key={kw}
-              href={`/search?q=${encodeURIComponent(kw)}`}
-              className="px-4 py-1.5 bg-white border border-gray-200 rounded-full text-sm hover:border-blue-400 hover:text-blue-600 transition"
+        <section className="max-w-2xl mx-auto mb-14">
+          <form
+            action="/search"
+            className="group relative flex items-center bg-white rounded-2xl border border-slate-200/90 shadow-[0_8px_30px_rgb(15,23,42,0.06)] focus-within:border-blue-500/60 focus-within:ring-4 focus-within:ring-blue-500/10 transition-all"
+          >
+            <Search className="w-5 h-5 text-slate-400 ml-5 shrink-0 group-focus-within:text-blue-600 transition-colors" />
+            <input
+              type="text"
+              name="q"
+              placeholder="어떤 지원사업을 찾으시나요? (예: 청년월세, 창업)"
+              className="w-full h-14 sm:h-16 px-4 bg-transparent text-base sm:text-lg text-slate-900 placeholder:text-slate-400 focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="검색"
+              className="mr-2.5 px-5 h-10 sm:h-11 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold rounded-xl hover:brightness-110 active:scale-[0.98] transition-all shrink-0 shadow-sm shadow-blue-600/20 cursor-pointer"
             >
-              {kw}
-            </Link>
-          ))}
-        </div>
+              검색
+            </button>
+          </form>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
-          {[
-            { label: '전체 지원사업', value: '연동 대기' },
-            { label: '신청 가능', value: '연동 대기' },
-            { label: '이번 주 마감', value: '연동 대기' },
-            { label: '신규 등록', value: '연동 대기' },
-          ].map((stat) => (
-            <div key={stat.label} className="bg-white rounded-xl p-4 text-center shadow-sm border">
-              <div className="text-2xl font-bold text-blue-600">{stat.value}</div>
-              <div className="text-sm text-gray-500">{stat.label}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Categories */}
-        <div className="mb-8">
-          <h2 className="text-lg font-semibold mb-4">카테고리별 지원사업</h2>
-          <div className="grid grid-cols-4 md:grid-cols-8 gap-3">
-            {categories.map((cat) => (
+          {/* Recommended Keywords */}
+          <div className="flex flex-wrap justify-center items-center gap-2 mt-5">
+            <span className="text-xs font-medium text-slate-400 mr-1">인기 키워드</span>
+            {recommendedKeywords.map((kw) => (
               <Link
-                key={cat.slug}
-                href={`/category/${cat.slug}`}
-                className="flex flex-col items-center gap-2 p-3 bg-white rounded-xl border hover:border-blue-400 hover:shadow-md transition"
+                key={kw}
+                href={`/search?q=${encodeURIComponent(kw)}`}
+                className="px-3.5 py-1.5 bg-white/90 border border-slate-200/80 rounded-full text-xs sm:text-sm font-medium text-slate-600 hover:border-blue-300 hover:bg-blue-50/70 hover:text-blue-600 transition-all shadow-2xs"
               >
-                <cat.icon className="w-6 h-6 text-blue-600" />
-                <span className="text-xs text-center">{cat.name}</span>
+                # {kw}
               </Link>
             ))}
           </div>
-        </div>
+        </section>
+
+        {/* Bento Quick Actions */}
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-14">
+          <Link
+            href="/recommend"
+            className="md:col-span-1 group relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 p-6 text-white shadow-md shadow-blue-600/15 hover:shadow-lg hover:shadow-blue-600/25 hover:-translate-y-0.5 transition-all"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-white" />
+              </div>
+              <ArrowRight className="w-5 h-5 text-white/70 group-hover:translate-x-1 group-hover:text-white transition-all" />
+            </div>
+            <h2 className="text-lg font-bold mb-1">맞춤 혜택 찾기</h2>
+            <p className="text-sm text-blue-100 leading-relaxed">
+              연령·지역·직업 선택으로 나에게 맞는 지원사업을 바로 추천받으세요.
+            </p>
+          </Link>
+
+          <Link
+            href="/region"
+            className="group rounded-2xl bg-white p-6 border border-slate-200/80 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.04)] hover:border-blue-200 hover:shadow-md hover:-translate-y-0.5 transition-all"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <MapPin className="w-5 h-5" />
+              </div>
+              <ArrowRight className="w-5 h-5 text-slate-300 group-hover:translate-x-1 group-hover:text-blue-600 transition-all" />
+            </div>
+            <h2 className="text-lg font-bold text-slate-900 mb-1">지역별 지원사업</h2>
+            <p className="text-sm text-slate-500 leading-relaxed">
+              서울부터 제주까지, 우리 동네 지자체 혜택을 한눈에 모아보세요.
+            </p>
+          </Link>
+
+          <Link
+            href="/search"
+            className="group rounded-2xl bg-white p-6 border border-slate-200/80 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.04)] hover:border-blue-200 hover:shadow-md hover:-translate-y-0.5 transition-all"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <SlidersHorizontal className="w-5 h-5" />
+              </div>
+              <ArrowRight className="w-5 h-5 text-slate-300 group-hover:translate-x-1 group-hover:text-blue-600 transition-all" />
+            </div>
+            <h2 className="text-lg font-bold text-slate-900 mb-1">전체 공고 둘러보기</h2>
+            <p className="text-sm text-slate-500 leading-relaxed">
+              정부24와 기업마당에 등록된 최신 지원사업 목록을 확인하세요.
+            </p>
+          </Link>
+        </section>
+
+        {/* Categories */}
+        <section>
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900">카테고리별 지원사업</h2>
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">관심 있는 대상이나 분야를 선택해 보세요.</p>
+            </div>
+            <Link
+              href="/search"
+              className="text-xs sm:text-sm font-medium text-blue-600 hover:text-blue-700 flex items-center gap-1"
+            >
+              전체보기 <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-3">
+            {categories.map((cat) => (
+              <Link
+                key={cat.name}
+                href={`/search?q=${encodeURIComponent(cat.name)}`}
+                className="group flex flex-col items-center gap-3 p-4 bg-white rounded-2xl border border-slate-200/70 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.03)] hover:border-blue-200 hover:shadow-md hover:-translate-y-0.5 transition-all"
+              >
+                <div className={`w-11 h-11 rounded-xl flex items-center justify-center transition-colors ${cat.color}`}>
+                  <cat.icon className="w-5 h-5" />
+                </div>
+                <span className="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-slate-900 text-center">
+                  {cat.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t bg-gray-50 mt-12">
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="text-sm text-gray-500 space-y-2 mb-6">
-            <p>지원픽은 정부기관에서 운영하는 공식 서비스가 아닌, 공개된 공공데이터를 활용하여 지원사업 정보를 제공하는 민간 정보 서비스입니다.</p>
-            <p>지원사업의 세부 조건, 지원금액 및 신청 가능 여부는 해당 기관의 공식 공고를 반드시 확인하시기 바랍니다.</p>
-            <p>지원픽은 지원사업 신청을 대행하거나 지원금 지급을 보장하지 않습니다.</p>
-          </div>
-          <div className="flex flex-wrap gap-4 text-sm text-gray-500">
-            <Link href="/about" className="hover:text-gray-700">서비스 소개</Link>
-            <Link href="/terms" className="hover:text-gray-700">이용약관</Link>
-            <Link href="/privacy" className="hover:text-gray-700">개인정보 처리방침</Link>
-            <Link href="/sources" className="hover:text-gray-700">공공데이터 출처</Link>
-            <Link href="/disclaimer" className="hover:text-gray-700">면책 및 유의사항</Link>
-          </div>
-          <p className="text-xs text-gray-400 mt-4">© 2026 지원픽 (JiwonPick)</p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   )
 }
