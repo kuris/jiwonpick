@@ -34,10 +34,13 @@ export default function RecommendPage() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     const keywords: string[] = []
+    if (form.age.includes('청소년')) keywords.push('청소년')
     if (form.age.includes('청년')) keywords.push('청년')
     if (form.age.includes('중장년')) keywords.push('중장년')
     if (form.age.includes('노인')) keywords.push('노인')
-    if (form.occupation) keywords.push(form.occupation)
+    if (form.occupation) {
+      keywords.push(form.occupation === '무직/구직' ? '구직' : form.occupation)
+    }
     if (form.region) keywords.push(form.region)
     if (form.children === '2+') keywords.push('다자녀')
     if (form.children === '1') keywords.push('육아')
