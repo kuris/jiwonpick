@@ -295,3 +295,28 @@ CREATE TRIGGER profiles_updated_at
 CREATE TRIGGER preferences_updated_at
   BEFORE UPDATE ON user_preferences
   FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+-- ============================================
+-- CBT Question Bank (자격증 모의고사 문제은행)
+-- ============================================
+
+CREATE TABLE IF NOT EXISTS cbt_questions (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  cert_key TEXT NOT NULL,
+  cert_name TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  question TEXT NOT NULL,
+  choices JSONB NOT NULL,
+  answer_index SMALLINT NOT NULL CHECK (answer_index BETWEEN 0 AND 3),
+  explanation TEXT NOT NULL,
+  source TEXT DEFAULT 'gemini',
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(cert_key, question)
+);
+
+CREATE INDEX IF NOT EXISTS idx_cbt_questions_cert_key ON cbt_questions(cert_key);
+
+ALTER TABLE cbt_questions ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "CBT questions are publicly readable"
+  ON cbt_questions FOR SELECT USING (true);
