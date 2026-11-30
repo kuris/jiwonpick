@@ -19,10 +19,12 @@ export interface BookmarkedProgram {
 }
 
 export interface SavedRecommendProfile {
+  exactAge?: string
   age?: string
   region?: string
   occupation?: string
   children?: string
+  interestKeyword?: string
   updatedAt: string
 }
 
