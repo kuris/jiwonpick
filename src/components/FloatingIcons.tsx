@@ -13,8 +13,18 @@ const floatingItems = [
   { emoji: '🐷', left: '95%', size: 'text-lg', duration: '20s', delay: '-4s' },
 ]
 
+const floatingBubbles = [
+  { text: '다자녀 혜택은 없나?', left: '8%', duration: '26s', delay: '-2s' },
+  { text: '청년월세 나도 될까?', left: '24%', duration: '29s', delay: '-13s' },
+  { text: '소상공인 지원금 뭐 있지?', left: '44%', duration: '27s', delay: '-7s' },
+  { text: '창업 자금 받을 수 있나?', left: '62%', duration: '31s', delay: '-19s' },
+  { text: '우리 동네 지원금은?', left: '78%', duration: '25s', delay: '-4s' },
+  { text: '교육비 지원되려나?', left: '16%', duration: '30s', delay: '-21s' },
+  { text: '중장년 재취업 혜택은?', left: '70%', duration: '28s', delay: '-11s' },
+]
+
 /**
- * 홈 배경에 돼지와 벌꿀 이모지가 은은하게 흘러가도록 렌더링합니다.
+ * 홈 배경에 빙글빙글 도는 돼지·벌꿀·선물 이모지와 짧은 고민 말풍선을 흘려보냅니다.
  */
 export function FloatingIcons() {
   return (
@@ -24,7 +34,7 @@ export function FloatingIcons() {
     >
       {floatingItems.map((item, idx) => (
         <span
-          key={idx}
+          key={`icon-${idx}`}
           className={`absolute top-0 ${item.size} animate-float-drift`}
           style={{
             left: item.left,
@@ -33,6 +43,20 @@ export function FloatingIcons() {
           }}
         >
           {item.emoji}
+        </span>
+      ))}
+
+      {floatingBubbles.map((bubble, idx) => (
+        <span
+          key={`bubble-${idx}`}
+          className="absolute top-0 px-3 py-1.5 rounded-full bg-white/75 backdrop-blur-xs border border-slate-200/70 shadow-xs text-[11px] sm:text-xs font-medium text-slate-500 whitespace-nowrap animate-float-drift-gentle"
+          style={{
+            left: bubble.left,
+            animationDuration: bubble.duration,
+            animationDelay: bubble.delay,
+          }}
+        >
+          💭 {bubble.text}
         </span>
       ))}
     </div>

@@ -64,6 +64,27 @@ body {
   }
 }
 
+@keyframes float-drift-gentle {
+  0% {
+    transform: translate3d(0, 105vh, 0) rotate(-2deg) scale(0.95);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(18px, 50vh, 0) rotate(2deg) scale(1);
+    opacity: 0.68;
+  }
+  88% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(-14px, -12vh, 0) rotate(-2deg) scale(0.96);
+    opacity: 0;
+  }
+}
+
 .animate-float-drift {
   animation-name: float-drift;
   animation-timing-function: linear;
@@ -71,8 +92,16 @@ body {
   will-change: transform, opacity;
 }
 
+.animate-float-drift-gentle {
+  animation-name: float-drift-gentle;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-float-drift {
+  .animate-float-drift,
+  .animate-float-drift-gentle {
     animation: none;
     display: none;
   }
