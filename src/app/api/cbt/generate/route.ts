@@ -227,6 +227,7 @@ export async function POST(request: NextRequest) {
           generationConfig: {
             responseMimeType: 'application/json',
             temperature: 0.4,
+            thinkingConfig: { thinkingBudget: 0 },
           },
         }),
         signal: AbortSignal.timeout(25000),
