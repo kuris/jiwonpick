@@ -1,5 +1,7 @@
 import Script from 'next/script'
 
+const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT || 'ca-pub-3321070604000141'
+
 interface AdSenseProps {
   slot?: string
   format?: 'auto' | 'fluid' | 'rectangle'
@@ -8,7 +10,7 @@ interface AdSenseProps {
 }
 
 export function AdSense({ slot, format = 'auto', responsive = true, className = '' }: AdSenseProps) {
-  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT
+  const client = ADSENSE_CLIENT
 
   if (!client || !slot) {
     // 개발 모드 또는 설정 없을 때 플레이스홀더
@@ -41,7 +43,7 @@ export function AdSense({ slot, format = 'auto', responsive = true, className = 
 }
 
 export function AdSenseScript() {
-  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT
+  const client = ADSENSE_CLIENT
 
   if (!client) return null
 
