@@ -13,6 +13,7 @@ import {
   ArrowRight,
   Compass,
   SlidersHorizontal,
+  Award,
 } from 'lucide-react'
 import Link from 'next/link'
 import { Header } from '@/components/Header'
@@ -102,7 +103,7 @@ export default function HomePage() {
         </section>
 
         {/* Bento Quick Actions */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-14">
+        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-14">
           <Link
             href="/recommend"
             className="md:col-span-1 group relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 p-6 text-white shadow-md shadow-blue-600/15 hover:shadow-lg hover:shadow-blue-600/25 hover:-translate-y-0.5 transition-all"
@@ -163,6 +164,27 @@ export default function HomePage() {
             <h2 className="text-lg font-bold text-slate-900 mb-1">전체 공고 둘러보기</h2>
             <p className="text-sm text-slate-500 leading-relaxed">
               정부24와 기업마당에 등록된 최신 지원사업 목록을 확인하세요.
+            </p>
+          </Link>
+
+          <Link
+            href="/certifications"
+            className="group rounded-2xl bg-white p-6 border border-slate-200/80 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.04)] hover:border-amber-200 hover:shadow-md hover:-translate-y-0.5 transition-all"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <Award className="w-5 h-5" />
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[11px] font-semibold">
+                  전기기사 등
+                </span>
+              </div>
+              <ArrowRight className="w-5 h-5 text-slate-300 group-hover:translate-x-1 group-hover:text-amber-600 transition-all" />
+            </div>
+            <h2 className="text-lg font-bold text-slate-900 mb-1">자격증 시험·지원 찾기</h2>
+            <p className="text-sm text-slate-500 leading-relaxed">
+              시험 일정, 응시자격 안내부터 국비 훈련·응시료 지원까지 한 번에 찾으세요.
             </p>
           </Link>
         </section>

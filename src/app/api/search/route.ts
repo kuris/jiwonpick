@@ -7,6 +7,13 @@ import {
   doesEventOverlapWeek,
   fetchSeoulCulturalEvents,
 } from '@/lib/api/seoulEvents'
+import { fetchQnetSchedule } from '@/lib/api/qnet'
+import { fetchWork24Trainings } from '@/lib/api/work24'
+import {
+  evaluateCertFeeSupport,
+  parseCertQuery,
+  type FeeSupportMatchBadge,
+} from '@/lib/eligibility/cert'
 import {
   evaluateAgeEligibility,
   hasExtraQualificationRequirements,
@@ -28,7 +35,7 @@ import {
   type RecommendTier,
 } from '@/lib/eligibility/recommend'
 
-export type ItemType = 'benefit' | 'scholarship' | 'welfare' | 'culture'
+export type ItemType = 'benefit' | 'scholarship' | 'welfare' | 'culture' | 'cert'
 
 interface SearchItem {
   id: string
@@ -57,6 +64,7 @@ interface SearchItem {
   ageEval?: AgeEvaluation
   hasExtraRequirements?: boolean
   matchReasons?: string[]
+  feeSupportBadge?: FeeSupportMatchBadge | null
   recommendTier?: RecommendTier
   recommendReasons?: string[]
   recommendNeedsCheck?: boolean
@@ -164,7 +172,10 @@ export async function GET(request: NextRequest) {
     .map((s) => s.trim())
     .filter(Boolean)
 
-  const parsed = parseSearchQuery(rawQ)
+  const parsedCert = parseCertQuery(rawQ)
+  const parsed = parseSearchQuery(
+    parsedCert.cert ? parsedCert.remainingWithoutCert : rawQ
+  )
   const activeRegion = explicitRegion || parsed.regionFilter || ''
   const activeSigungu = parsed.sigunguFilter || ''
   const tokens = parsed.remainingKeywords.slice(0, 5)
@@ -183,16 +194,17 @@ export async function GET(request: NextRequest) {
     tokens.some((t) => /복지|자원|시설/.test(t))
 
   const isBroadAgeOnly = Boolean(parsed.ageFilter) && tokens.length === 0
-  const fetchKeywords =
-    tokens.length > 0
-      ? expandTokens(tokens)
-      : selectedIncomePct !== null
-      ? ['중위소득', '저소득']
-      : activeSigungu
-      ? [activeSigungu]
-      : activeRegion
-      ? [activeRegion]
-      : ['']
+  const fetchKeywords = parsedCert.cert
+    ? ['자격증', '응시료', ...expandTokens(tokens)].slice(0, 5)
+    : tokens.length > 0
+    ? expandTokens(tokens)
+    : selectedIncomePct !== null
+    ? ['중위소득', '저소득']
+    : activeSigungu
+    ? [activeSigungu]
+    : activeRegion
+    ? [activeRegion]
+    : ['']
 
   const sourceStatus: Record<string, { available: boolean; reason?: string }> = {}
 
@@ -278,7 +290,7 @@ export async function GET(request: NextRequest) {
 
     // 1) 정부24 & 기업마당
     const includeGovBiz =
-      typeFilter === 'all' || typeFilter === 'benefit'
+      typeFilter === 'all' || typeFilter === 'benefit' || typeFilter === 'cert'
 
     if (includeGovBiz && (source === 'all' || source === 'gov24')) {
       if (isBroadAgeOnly || recMode) {
@@ -479,13 +491,48 @@ export async function GET(request: NextRequest) {
       )
     }
 
+    // 5) 자격증 시험일정(큐넷) & 직업훈련(고용24) 조회
+    let certSection: {
+      certName: string
+      schedule: Awaited<ReturnType<typeof fetchQnetSchedule>>
+      trainings: Awaited<ReturnType<typeof fetchWork24Trainings>>
+    } | null = null
+
+    if (parsedCert.cert) {
+      const targetCert = parsedCert.cert
+      tasks.push(
+        Promise.all([
+          fetchQnetSchedule(targetCert),
+          fetchWork24Trainings({
+            keyword: targetCert.name,
+            weekendOnly: parsedCert.weekendOnly,
+          }),
+        ]).then(([schedule, trainings]) => {
+          sourceStatus.qnet = { available: schedule.available, reason: schedule.reason }
+          sourceStatus.work24 = { available: trainings.available, reason: trainings.reason }
+          certSection = {
+            certName: targetCert.name,
+            schedule,
+            trainings,
+          }
+        })
+      )
+    }
+
     await Promise.all(tasks)
 
     let results = Array.from(itemMap.values())
 
     // 1) 유형 필터
-    if (typeFilter !== 'all') {
+    if (typeFilter !== 'all' && typeFilter !== 'cert') {
       results = results.filter((item) => item.itemType === typeFilter)
+    }
+    if (typeFilter === 'cert') {
+      results = results.filter((item) =>
+        /(?:자격증|응시료|국가기술자격|자격시험|훈련|내일배움)/.test(
+          `${item.title} ${item.summary || ''} ${item.target || ''}`
+        )
+      )
     }
 
     // 2) 장학금 검색 시 학자금 대출 제외, 민간 장학금 검색 시 민간재단 우선/필터
@@ -582,10 +629,20 @@ export async function GET(request: NextRequest) {
         matchReasons.push(`${activeSigungu} 지역 일치`)
       }
 
+      const feeSupportBadge = parsedCert.isCertOrFeeQuery
+        ? evaluateCertFeeSupport({
+            title: item.title,
+            target: item.target,
+            summary: item.summary,
+            certName: parsedCert.cert?.name,
+          })
+        : null
+
       return {
         ...item,
         hasExtraRequirements,
         matchReasons,
+        feeSupportBadge,
       }
     })
 
@@ -665,8 +722,11 @@ export async function GET(request: NextRequest) {
         sigungu: activeSigungu || null,
         thisWeek: parsed.thisWeekFilter,
         freeOnly: parsed.freeOnlyFilter,
+        certName: parsedCert.cert?.name || null,
+        weekendOnly: parsedCert.weekendOnly,
         keywords: tokens,
       },
+      certSection,
       sourceStatus,
       fallbackData: fallbackItems,
       data: results,

@@ -64,6 +64,7 @@ interface SearchResult {
   }
   hasExtraRequirements?: boolean
   matchReasons?: string[]
+  feeSupportBadge?: string | null
   recommendTier?: 'matched' | 'region_only' | 'excluded'
   recommendReasons?: string[]
   recommendNeedsCheck?: boolean
@@ -76,12 +77,58 @@ interface ParsedQueryInfo {
   sigungu?: string | null
   thisWeek?: boolean
   freeOnly?: boolean
+  certName?: string | null
+  weekendOnly?: boolean
   keywords: string[]
+}
+
+interface CertSectionData {
+  certName: string
+  schedule: {
+    cert: {
+      name: string
+      jmCd: string
+      series: string
+      qnetInfoUrl: string
+      qnetSelfCheckUrl: string
+      eligibilitySummary: string
+    }
+    available: boolean
+    reason?: string
+    dataReferenceDate?: string
+    schedules: Array<{
+      round: string
+      docRegPeriod: string
+      docExamDate: string
+      docPassDate: string
+      pracRegPeriod: string
+      pracExamDate: string
+      pracPassDate: string
+      regStatusLabel: string
+    }>
+  }
+  trainings: {
+    available: boolean
+    reason?: string
+    officialSearchUrl: string
+    courses: Array<{
+      id: string
+      title: string
+      institution: string
+      region: string
+      recruitPeriod: string
+      coursePeriod: string
+      selfPayAmount: string
+      weekendLabel: string
+      url: string
+    }>
+  }
 }
 
 const TYPE_TABS = [
   { value: 'all', label: '전체' },
   { value: 'benefit', label: '정부 혜택' },
+  { value: 'cert', label: '자격증·훈련' },
   { value: 'scholarship', label: '장학금·학자금' },
   { value: 'welfare', label: '민간 복지' },
   { value: 'culture', label: '무료 문화행사' },
@@ -158,6 +205,18 @@ function ProgramCard({
             {item.hasExtraRequirements && (
               <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70">
                 추가 자격 확인 필요
+              </span>
+            )}
+
+            {item.feeSupportBadge && (
+              <span
+                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                  item.feeSupportBadge === '지원 대상 시험 확인 필요'
+                    ? 'bg-orange-50 text-orange-700 border border-orange-200/70'
+                    : 'bg-blue-600 text-white'
+                }`}
+              >
+                {item.feeSupportBadge}
               </span>
             )}
 
@@ -329,6 +388,7 @@ function SearchResults() {
 
   const [results, setResults] = useState<SearchResult[]>([])
   const [fallbackResults, setFallbackResults] = useState<SearchResult[]>([])
+  const [certSection, setCertSection] = useState<CertSectionData | null>(null)
   const [parsedQuery, setParsedQuery] = useState<ParsedQueryInfo | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -351,6 +411,7 @@ function SearchResults() {
         if (data.success) {
           setResults(data.data)
           setFallbackResults(data.fallbackData || [])
+          setCertSection(data.certSection || null)
           setParsedQuery(data.parsedQuery || null)
           const label =
             query ||
@@ -696,6 +757,152 @@ function SearchResults() {
           </div>
         )}
 
+        {!loading && !error && certSection && (
+          <section className="space-y-4 mb-8">
+            {/* 1) 시험 일정 및 응시자격 */}
+            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-blue-200/80 shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold">
+                      국가기술자격 · {certSection.schedule.cert.series}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
+                      {certSection.schedule.available && certSection.schedule.schedules[0]
+                        ? certSection.schedule.schedules[0].regStatusLabel
+                        : '큐넷에서 확인'}
+                    </span>
+                    {certSection.schedule.dataReferenceDate && (
+                      <span className="text-[11px] text-slate-400">
+                        기준일: {certSection.schedule.dataReferenceDate}
+                      </span>
+                    )}
+                  </div>
+                  <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
+                    {certSection.certName} 시험 일정 및 응시자격
+                  </h2>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href={certSection.schedule.cert.qnetSelfCheckUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-blue-200 bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100 transition-colors"
+                  >
+                    큐넷 응시자격 자가진단 <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                  <a
+                    href={certSection.schedule.cert.qnetInfoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-blue-600 transition-colors"
+                  >
+                    큐넷 공식 일정 <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+
+              {certSection.schedule.available && certSection.schedule.schedules.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {certSection.schedule.schedules.slice(0, 4).map((sch, idx) => (
+                    <div
+                      key={`${sch.round}-${idx}`}
+                      className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 text-xs space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-slate-900">{sch.round}</span>
+                        <span className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700">
+                          {sch.regStatusLabel}
+                        </span>
+                      </div>
+                      <div className="text-blue-700 font-semibold">
+                        필기 원서접수: {sch.docRegPeriod}
+                      </div>
+                      <div className="text-slate-600">
+                        필기 시험: {sch.docExamDate} (발표: {sch.docPassDate})
+                      </div>
+                      <div className="text-slate-600">
+                        실기 원서접수: {sch.pracRegPeriod}
+                      </div>
+                      <div className="text-slate-600">
+                        실기 시험: {sch.pracExamDate} (발표: {sch.pracPassDate})
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-4 text-xs text-slate-600">
+                  <p className="font-semibold text-slate-800 mb-1">
+                    공식 시험일정 API 연동 대기 중 (큐넷에서 확인)
+                  </p>
+                  <p>
+                    {certSection.schedule.reason || '원본 시험일정을 불러오지 못했습니다.'} 위 &lsquo;큐넷 공식 일정&rsquo; 버튼에서 최신 원서접수·시험일을 확인하세요.
+                  </p>
+                </div>
+              )}
+
+              <div className="rounded-xl bg-amber-50/70 border border-amber-200/70 p-3.5 text-xs text-slate-700 leading-relaxed">
+                <strong className="text-slate-900">공식 응시자격 요약:</strong>{' '}
+                {certSection.schedule.cert.eligibilitySummary}
+              </div>
+            </div>
+
+            {/* 2) 관련 직업훈련 (고용24) */}
+            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-base font-bold text-slate-900">
+                  관련 직업훈련 ({certSection.certName} · 고용24)
+                </h3>
+                <a
+                  href={certSection.trainings.officialSearchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
+                >
+                  고용24에서 훈련과정 검색 <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+
+              {certSection.trainings.available && certSection.trainings.courses.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {certSection.trainings.courses.slice(0, 6).map((c) => (
+                    <a
+                      key={c.id}
+                      href={c.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-xl border border-slate-200/80 p-3.5 hover:border-blue-300 transition-colors block space-y-1 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-slate-900 line-clamp-1">{c.title}</span>
+                        <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium shrink-0">
+                          {c.weekendLabel}
+                        </span>
+                      </div>
+                      <div className="text-slate-500">
+                        {c.institution} · {c.region}
+                      </div>
+                      <div className="text-slate-500">
+                        일정: {c.coursePeriod} · 자비부담: {c.selfPayAmount}
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500">
+                  {certSection.trainings.reason || '고용24 공식 훈련 검색에서 지역·주말반 조건으로 과정을 확인하실 수 있습니다.'}
+                </p>
+              )}
+            </div>
+
+            {results.length > 0 && (
+              <h3 className="text-base font-bold text-slate-900 pt-2">
+                관련 응시료 · 훈련 지원사업 ({results.length}건)
+              </h3>
+            )}
+          </section>
+        )}
+
         {!loading && !error && results.length === 0 && (
           <div className="space-y-6">
             <div className="bg-white rounded-2xl border border-slate-200/80 text-center py-12 px-4">
@@ -715,6 +922,22 @@ function SearchResults() {
                   : '다른 키워드나 카테고리로 다시 검색해 보세요.'}
               </p>
               <div className="flex flex-wrap justify-center gap-2 mt-5">
+                {parsedQuery?.sigungu && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateParams((p) => {
+                        const cleaned = query.replace(parsedQuery.sigungu!, '').replace(/\s+/g, ' ').trim()
+                        if (cleaned) p.set('q', cleaned)
+                        else p.delete('q')
+                        p.set('region', '서울')
+                      })
+                    }
+                    className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    서울 전체로 넓혀서 보기
+                  </button>
+                )}
                 {onlyApplyable && (
                   <button
                     type="button"

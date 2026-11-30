@@ -40,6 +40,22 @@ export default function SourcesPage() {
       url: 'https://data.seoul.go.kr/dataList/OA-15486/A/1/datasetView.do',
       linkLabel: '서울열린데이터광장',
     },
+    {
+      title: '국가자격 시험일정 · 종목 정보',
+      org: '한국산업인력공단 (큐넷)',
+      name: '국가자격 시험일정 조회 서비스 (15074408)',
+      license: '무료 · 공공데이터포털 이용허락범위 기준',
+      url: 'https://www.data.go.kr/data/15074408/openapi.do',
+      linkLabel: '공공데이터포털',
+    },
+    {
+      title: '국민내일배움카드 훈련과정 정보',
+      org: '고용노동부 · 한국고용정보원 (고용24)',
+      name: '고용24 직업훈련과정 Open API / 공식 훈련 검색',
+      license: '고용24 Open API 이용약관 준수',
+      url: 'https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf2.do',
+      linkLabel: '고용24',
+    },
   ]
 
   return (

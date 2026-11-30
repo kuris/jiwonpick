@@ -16,6 +16,7 @@ const navItems = [
   { href: '/search', label: '통합검색' },
   { href: '/recommend', label: '맞춤 혜택' },
   { href: '/region', label: '지역별 지원' },
+  { href: '/certifications', label: '자격증·훈련' },
 ]
 
 function DesktopNavLinks({
