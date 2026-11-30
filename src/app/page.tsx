@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import {
   Search,
   Users,
@@ -16,20 +17,21 @@ import {
 import Link from 'next/link'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
+import { LatestPrograms, LatestProgramsSkeleton } from '@/components/LatestPrograms'
 
 const categories = [
-  { name: '청년', icon: Users, color: 'bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white' },
-  { name: '중장년', icon: Compass, color: 'bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white' },
-  { name: '노인', icon: Heart, color: 'bg-rose-50 text-rose-600 group-hover:bg-rose-600 group-hover:text-white' },
-  { name: '직장인', icon: Briefcase, color: 'bg-slate-100 text-slate-700 group-hover:bg-slate-800 group-hover:text-white' },
-  { name: '소상공인', icon: Store, color: 'bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white' },
-  { name: '예비창업자', icon: Rocket, color: 'bg-violet-50 text-violet-600 group-hover:bg-violet-600 group-hover:text-white' },
-  { name: '교육', icon: GraduationCap, color: 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white' },
-  { name: '주거', icon: Home, color: 'bg-sky-50 text-sky-600 group-hover:bg-sky-600 group-hover:text-white' },
+  { name: '청년', hint: '월세·취업', icon: Users, color: 'bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white' },
+  { name: '중장년', hint: '재취업·창업', icon: Compass, color: 'bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white' },
+  { name: '노인', hint: '돌봄·의료', icon: Heart, color: 'bg-rose-50 text-rose-600 group-hover:bg-rose-600 group-hover:text-white' },
+  { name: '직장인', hint: '근로·교육', icon: Briefcase, color: 'bg-slate-100 text-slate-700 group-hover:bg-slate-800 group-hover:text-white' },
+  { name: '소상공인', hint: '자금·경영', icon: Store, color: 'bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white' },
+  { name: '예비창업자', hint: '사업화·R&D', icon: Rocket, color: 'bg-violet-50 text-violet-600 group-hover:bg-violet-600 group-hover:text-white' },
+  { name: '교육', hint: '장학·훈련', icon: GraduationCap, color: 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white' },
+  { name: '주거', hint: '전세·임대', icon: Home, color: 'bg-sky-50 text-sky-600 group-hover:bg-sky-600 group-hover:text-white' },
 ]
 
 const recommendedKeywords = [
-  '다자녀', '생활비', '소상공인', '창업지원금', '청년월세', '교육비', '중장년', '주거지원',
+  '청년월세', '창업지원금', '생활비', '소상공인', '주거지원', '다자녀',
 ]
 
 export default function HomePage() {
@@ -110,8 +112,13 @@ export default function HomePage() {
             className="md:col-span-1 group relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 p-6 text-white shadow-md shadow-blue-600/15 hover:shadow-lg hover:shadow-blue-600/25 hover:-translate-y-0.5 transition-all"
           >
             <div className="flex items-center justify-between mb-4">
-              <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-white" />
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center">
+                  <Sparkles className="w-5 h-5 text-white" />
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-semibold">
+                  30초 진단
+                </span>
               </div>
               <ArrowRight className="w-5 h-5 text-white/70 group-hover:translate-x-1 group-hover:text-white transition-all" />
             </div>
@@ -126,8 +133,13 @@ export default function HomePage() {
             className="group rounded-2xl bg-white p-6 border border-slate-200/80 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.04)] hover:border-blue-200 hover:shadow-md hover:-translate-y-0.5 transition-all"
           >
             <div className="flex items-center justify-between mb-4">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <MapPin className="w-5 h-5" />
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <MapPin className="w-5 h-5" />
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
+                  17개 시도
+                </span>
               </div>
               <ArrowRight className="w-5 h-5 text-slate-300 group-hover:translate-x-1 group-hover:text-blue-600 transition-all" />
             </div>
@@ -142,8 +154,13 @@ export default function HomePage() {
             className="group rounded-2xl bg-white p-6 border border-slate-200/80 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.04)] hover:border-blue-200 hover:shadow-md hover:-translate-y-0.5 transition-all"
           >
             <div className="flex items-center justify-between mb-4">
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                <SlidersHorizontal className="w-5 h-5" />
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                  <SlidersHorizontal className="w-5 h-5" />
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-semibold">
+                  실시간
+                </span>
               </div>
               <ArrowRight className="w-5 h-5 text-slate-300 group-hover:translate-x-1 group-hover:text-blue-600 transition-all" />
             </div>
@@ -155,7 +172,7 @@ export default function HomePage() {
         </section>
 
         {/* Categories */}
-        <section>
+        <section className="mb-14">
           <div className="flex items-center justify-between mb-5">
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-slate-900">카테고리별 지원사업</h2>
@@ -174,17 +191,42 @@ export default function HomePage() {
               <Link
                 key={cat.name}
                 href={`/search?q=${encodeURIComponent(cat.name)}`}
-                className="group flex flex-col items-center gap-3 p-4 bg-white rounded-2xl border border-slate-200/70 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.03)] hover:border-blue-200 hover:shadow-md hover:-translate-y-0.5 transition-all"
+                className="group flex flex-col items-center gap-2.5 p-4 bg-white rounded-2xl border border-slate-200/70 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.03)] hover:border-blue-200 hover:shadow-md hover:-translate-y-0.5 transition-all"
               >
                 <div className={`w-11 h-11 rounded-xl flex items-center justify-center transition-colors ${cat.color}`}>
                   <cat.icon className="w-5 h-5" />
                 </div>
-                <span className="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-slate-900 text-center">
-                  {cat.name}
-                </span>
+                <div className="flex flex-col items-center gap-0.5">
+                  <span className="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-slate-900 text-center">
+                    {cat.name}
+                  </span>
+                  <span className="text-[11px] text-slate-400 text-center leading-tight">
+                    {cat.hint}
+                  </span>
+                </div>
               </Link>
             ))}
           </div>
+        </section>
+
+        {/* Latest Programs Preview */}
+        <section>
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900">최신 지원사업 미리보기</h2>
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">정부24와 기업마당의 최근 등록 공고를 바로 확인해 보세요.</p>
+            </div>
+            <Link
+              href="/search"
+              className="text-xs sm:text-sm font-medium text-blue-600 hover:text-blue-700 flex items-center gap-1"
+            >
+              더보기 <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <Suspense fallback={<LatestProgramsSkeleton />}>
+            <LatestPrograms />
+          </Suspense>
         </section>
       </main>
 
