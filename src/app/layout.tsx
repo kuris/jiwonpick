@@ -2,6 +2,7 @@ import { Metadata } from 'next'
 import './globals.css'
 import { AdSenseScript } from '@/components/AdSense'
 import { MobileNav } from '@/components/MobileNav'
+import { Analytics } from '@vercel/analytics/next'
 
 export const metadata: Metadata = {
   title: {
@@ -42,6 +43,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased pb-20 md:pb-0 selection:bg-blue-600 selection:text-white">
         {children}
         <MobileNav />
+        <Analytics />
       </body>
     </html>
   )

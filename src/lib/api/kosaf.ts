@@ -110,9 +110,9 @@ function parseCsvLine(line: string): string[] {
 
 function loadLocalKosafCsv(): KosafItem[] {
   const csvPath = process.env.KOSAF_CSV_PATH || path.join(process.cwd(), 'data', 'kosaf.csv')
-  if (!fs.existsSync(csvPath)) return []
+  if (!fs.existsSync(/*turbopackIgnore: true*/ csvPath)) return []
 
-  const buf = fs.readFileSync(csvPath)
+  const buf = fs.readFileSync(/*turbopackIgnore: true*/ csvPath)
   let text = buf.toString('utf-8')
   if (text.includes('\uFFFD')) {
     text = new TextDecoder('euc-kr').decode(buf)
