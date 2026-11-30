@@ -16,6 +16,11 @@ const childrenOptions = [
   { value: '1', label: '1명' },
   { value: '2+', label: '2명 이상 (다자녀)' },
 ]
+const maritalOptions = [
+  { value: '', label: '상관없음' },
+  { value: 'single', label: '미혼' },
+  { value: 'married', label: '기혼' },
+]
 const incomeOptions = [
   { value: '', label: '상관없음' },
   { value: '50', label: '기초생활 · 중위 50% 이하' },
@@ -34,6 +39,7 @@ export default function RecommendPage() {
     region: '',
     occupation: '',
     children: '',
+    maritalStatus: '',
     incomeLevel: '',
   })
 
@@ -45,6 +51,7 @@ export default function RecommendPage() {
           region: data.profile.region || '',
           occupation: data.profile.occupation || '',
           children: data.profile.children || '',
+          maritalStatus: data.profile.maritalStatus || '',
           incomeLevel: data.profile.incomeLevel || (data.profile.lowIncome ? '90' : ''),
         })
       }
@@ -67,6 +74,7 @@ export default function RecommendPage() {
     if (form.region) params.set('region', form.region)
     if (form.occupation) params.set('occupation', form.occupation)
     if (form.children) params.set('children', form.children)
+    if (form.maritalStatus) params.set('maritalStatus', form.maritalStatus)
     if (form.incomeLevel) params.set('incomeLevel', form.incomeLevel)
 
     const keywords: string[] = []
@@ -163,6 +171,26 @@ export default function RecommendPage() {
                   }`}
                 >
                   {o}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-bold text-slate-900 mb-3">혼인 여부</label>
+            <div className="flex flex-wrap gap-2">
+              {maritalOptions.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setForm({ ...form, maritalStatus: opt.value })}
+                  className={`px-4 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer ${
+                    form.maritalStatus === opt.value
+                      ? 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-600/20'
+                      : 'bg-slate-50 text-slate-700 border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/40'
+                  }`}
+                >
+                  {opt.label}
                 </button>
               ))}
             </div>

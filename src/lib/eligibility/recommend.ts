@@ -6,6 +6,7 @@ export interface RecommendProfile {
   region?: string
   occupation?: string
   children?: string
+  maritalStatus?: string
 }
 
 export type RecommendTier = 'matched' | 'region_only' | 'excluded'
@@ -118,8 +119,27 @@ export function evaluateRecommendation(params: {
     reasons.push('자녀·양육 지원 포함')
   }
 
-  // 지역만 맞고 나머지 선택 조건(연령/직업/자녀)의 직접적 일치 근거가 부족한 경우
-  const nonRegionSelected = Boolean(profile.age || profile.occupation || profile.children)
+  // 5) 혼인 여부(기혼/미혼) 판정
+  if (profile.maritalStatus === 'single') {
+    if (/신혼부부|난임부부|혼인신고|배우자\s*출산/.test(`${title} ${target}`) && !/미혼|1인가구/.test(fullText)) {
+      return { tier: 'excluded', reasons: [], needsCheck: false }
+    }
+    if (/미혼|1인가구|단독가구/.test(fullText)) {
+      reasons.push('미혼·1인가구 조건 포함')
+    }
+  } else if (profile.maritalStatus === 'married') {
+    if (/미혼자만|미혼에\s*한함|미혼\s*한부모/.test(`${title} ${target}`)) {
+      return { tier: 'excluded', reasons: [], needsCheck: false }
+    }
+    if (/신혼부부|부부|맞벌이|난임부부|출산|다자녀/.test(fullText)) {
+      reasons.push('기혼·가족 대상 포함')
+    }
+  }
+
+  // 지역만 맞고 나머지 선택 조건(연령/직업/자녀/혼인)의 직접적 일치 근거가 부족한 경우
+  const nonRegionSelected = Boolean(
+    profile.age || profile.occupation || profile.children || profile.maritalStatus
+  )
   const nonRegionReasons = reasons.filter(
     (r) => !r.includes('거주 조건 일치') && !r.includes('전국 신청 가능')
   )

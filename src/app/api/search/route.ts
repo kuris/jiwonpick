@@ -155,6 +155,7 @@ export async function GET(request: NextRequest) {
   const recAge = searchParams.get('age')?.trim() || ''
   const recOccupation = searchParams.get('occupation')?.trim() || ''
   const recChildren = searchParams.get('children')?.trim() || ''
+  const recMarital = searchParams.get('maritalStatus')?.trim() || ''
 
   const parsed = parseSearchQuery(rawQ)
   const activeRegion = explicitRegion || parsed.regionFilter || ''
@@ -524,6 +525,7 @@ export async function GET(request: NextRequest) {
             region: activeRegion || undefined,
             occupation: recOccupation || undefined,
             children: recChildren || undefined,
+            maritalStatus: recMarital || undefined,
           },
         })
         if (recEval.tier !== 'excluded') {

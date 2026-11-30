@@ -24,6 +24,7 @@ export interface SavedRecommendProfile {
   region?: string
   occupation?: string
   children?: string
+  maritalStatus?: string
   incomeLevel?: string
   lowIncome?: boolean
   interestKeyword?: string

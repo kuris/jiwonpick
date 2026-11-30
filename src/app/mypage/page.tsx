@@ -41,6 +41,11 @@ const CHILDREN_OPTS = [
   { value: '1', label: '1명' },
   { value: '2+', label: '2명 이상' },
 ]
+const MARITAL_OPTS = [
+  { value: '', label: '상관없음' },
+  { value: 'single', label: '미혼' },
+  { value: 'married', label: '기혼' },
+]
 
 interface BenefitItem {
   id: string
@@ -73,6 +78,7 @@ function buildProfileSearchUrl(p: SavedRecommendProfile): string {
   if (p.region) params.set('region', p.region)
   if (p.occupation) params.set('occupation', p.occupation)
   if (p.children) params.set('children', p.children)
+  if (p.maritalStatus) params.set('maritalStatus', p.maritalStatus)
 
   const keywords: string[] = []
   if (p.exactAge?.trim()) {
@@ -109,6 +115,7 @@ export default function MyPage() {
     region: '',
     occupation: '',
     children: '',
+    maritalStatus: '',
     interestKeyword: '',
   })
 
@@ -157,6 +164,7 @@ export default function MyPage() {
             region: saved.region || '',
             occupation: saved.occupation || '',
             children: saved.children || '',
+            maritalStatus: saved.maritalStatus || '',
             interestKeyword: saved.interestKeyword || '',
           })
           loadMyBenefits(saved)
@@ -391,6 +399,23 @@ export default function MyPage() {
                       </div>
                     </div>
                     <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1.5">혼인 여부</label>
+                      <div className="flex flex-wrap gap-1.5 mb-3">
+                        {MARITAL_OPTS.map((opt) => (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => setForm({ ...form, maritalStatus: opt.value })}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer ${
+                              form.maritalStatus === opt.value
+                                ? 'bg-indigo-600 text-white border-indigo-600'
+                                : 'bg-white text-slate-700 border-slate-200'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
                       <label className="block text-xs font-bold text-slate-700 mb-1.5">자녀 수</label>
                       <div className="flex flex-wrap gap-1.5">
                         {CHILDREN_OPTS.map((opt) => (
@@ -450,6 +475,11 @@ export default function MyPage() {
                       {profile.children && (
                         <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold">
                           자녀 {profile.children === '2+' ? '2명 이상(다자녀)' : '1명'}
+                        </span>
+                      )}
+                      {profile.maritalStatus && (
+                        <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+                          {profile.maritalStatus === 'married' ? '기혼' : '미혼'}
                         </span>
                       )}
                       {profile.interestKeyword && (
