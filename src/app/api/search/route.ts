@@ -17,6 +17,28 @@ interface SearchItem {
   raw: unknown
 }
 
+const KEYWORD_SYNONYMS: Record<string, string[]> = {
+  직장인: ['근로자', '재직자', '근로'],
+  예비창업자: ['예비창업', '창업'],
+  노인: ['노인', '어르신', '고령'],
+  중장년: ['중장년', '신중년', '재취업'],
+  주거: ['주거', '전세', '월세', '임대', '주택'],
+  교육: ['교육', '장학', '훈련'],
+  생활비: ['생활', '생계', '수당'],
+}
+
+function expandTokens(tokens: string[]): string[] {
+  const expanded = new Set<string>()
+  for (const token of tokens) {
+    expanded.add(token)
+    const synonyms = KEYWORD_SYNONYMS[token]
+    if (synonyms) {
+      for (const s of synonyms) expanded.add(s)
+    }
+  }
+  return Array.from(expanded).slice(0, 6)
+}
+
 function countTokenMatches(item: SearchItem, tokens: string[]): number {
   if (tokens.length === 0) return 0
   const haystack = [
@@ -31,7 +53,9 @@ function countTokenMatches(item: SearchItem, tokens: string[]): number {
     .toLowerCase()
 
   return tokens.reduce((score, token) => {
-    return haystack.includes(token.toLowerCase()) ? score + 1 : score
+    const candidates = [token, ...(KEYWORD_SYNONYMS[token] || [])]
+    const matched = candidates.some((term) => haystack.includes(term.toLowerCase()))
+    return matched ? score + 1 : score
   }, 0)
 }
 
@@ -42,7 +66,7 @@ export async function GET(request: NextRequest) {
   const source = searchParams.get('source') || 'all' // all | gov24 | bizinfo
 
   const tokens = keyword ? keyword.split(/\s+/).filter(Boolean).slice(0, 5) : []
-  const queryTerms = tokens.length > 0 ? tokens : ['']
+  const queryTerms = tokens.length > 0 ? expandTokens(tokens) : ['']
 
   try {
     const itemMap = new Map<string, SearchItem>()
