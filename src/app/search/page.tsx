@@ -796,12 +796,11 @@ function SearchResults() {
                         href={
                           matchedCbt
                             ? `/certifications/cbt/${matchedCbt.id}`
-                            : '/certifications/cbt'
+                            : `/certifications/cbt/play?cert=${encodeURIComponent(certSection.certName)}`
                         }
                         className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100 transition-colors"
                       >
-                        <MonitorCheck className="w-3.5 h-3.5" />{' '}
-                        {matchedCbt ? '모의 CBT 풀기' : '모의 CBT 연습'}
+                        <MonitorCheck className="w-3.5 h-3.5" /> 모의 CBT 풀기
                       </Link>
                     )
                   })()}

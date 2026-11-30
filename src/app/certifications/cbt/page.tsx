@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, CheckCircle2, Clock, ExternalLink, MonitorCheck }
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { CBT_EXAM_SETS } from '@/lib/cbt/questions'
+import { DynamicCbtSearch } from '@/components/DynamicCbtSearch'
 
 export default function CbtIndexPage() {
   return (
@@ -21,6 +22,8 @@ export default function CbtIndexPage() {
             자체 제작된 핵심 연습문제로 실전처럼 문제를 풀고, 부족한 부분은 고용24 국비 직업훈련으로 바로 보완해 보세요.
           </p>
         </div>
+
+        <DynamicCbtSearch />
 
         <div className="rounded-2xl bg-blue-50/70 border border-blue-200/80 p-4 sm:p-5 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="text-xs sm:text-sm text-slate-700 leading-relaxed">
