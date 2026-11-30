@@ -1,15 +1,16 @@
 const floatingItems = [
-  { emoji: '🐷', left: '6%', size: 'text-2xl', duration: '18s', delay: '0s' },
-  { emoji: '🍯', left: '14%', size: 'text-xl', duration: '22s', delay: '-5s' },
-  { emoji: '🐝', left: '22%', size: 'text-lg', duration: '16s', delay: '-11s' },
-  { emoji: '🐷', left: '31%', size: 'text-xl', duration: '24s', delay: '-3s' },
-  { emoji: '🍯', left: '41%', size: 'text-2xl', duration: '20s', delay: '-14s' },
-  { emoji: '🐷', left: '52%', size: 'text-lg', duration: '19s', delay: '-8s' },
-  { emoji: '🐝', left: '61%', size: 'text-xl', duration: '17s', delay: '-2s' },
-  { emoji: '🍯', left: '70%', size: 'text-2xl', duration: '23s', delay: '-12s' },
-  { emoji: '🐷', left: '79%', size: 'text-xl', duration: '21s', delay: '-6s' },
-  { emoji: '🐝', left: '88%', size: 'text-lg', duration: '15s', delay: '-9s' },
-  { emoji: '🍯', left: '94%', size: 'text-xl', duration: '25s', delay: '-17s' },
+  { emoji: '🐷', left: '5%', size: 'text-2xl', duration: '18s', delay: '0s' },
+  { emoji: '🍯', left: '13%', size: 'text-xl', duration: '22s', delay: '-5s' },
+  { emoji: '🎁', left: '21%', size: 'text-2xl', duration: '19s', delay: '-11s' },
+  { emoji: '🐝', left: '29%', size: 'text-lg', duration: '16s', delay: '-3s' },
+  { emoji: '🐷', left: '38%', size: 'text-xl', duration: '24s', delay: '-14s' },
+  { emoji: '🎁', left: '47%', size: 'text-xl', duration: '20s', delay: '-8s' },
+  { emoji: '🍯', left: '56%', size: 'text-2xl', duration: '21s', delay: '-2s' },
+  { emoji: '🐝', left: '64%', size: 'text-lg', duration: '17s', delay: '-12s' },
+  { emoji: '🐷', left: '73%', size: 'text-2xl', duration: '23s', delay: '-6s' },
+  { emoji: '🎁', left: '82%', size: 'text-xl', duration: '18s', delay: '-9s' },
+  { emoji: '🍯', left: '90%', size: 'text-xl', duration: '25s', delay: '-17s' },
+  { emoji: '🐷', left: '95%', size: 'text-lg', duration: '20s', delay: '-4s' },
 ]
 
 /**
