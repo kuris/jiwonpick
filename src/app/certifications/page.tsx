@@ -1,16 +1,8 @@
 import Link from 'next/link'
-import { Award, ArrowRight, Search, Calendar, BookOpen, Wallet, Flame } from 'lucide-react'
+import { Award, ArrowRight, Search, Calendar, BookOpen, Wallet, Flame, MonitorCheck } from 'lucide-react'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
-import { CERTIFICATION_CATALOG, type CertCategory } from '@/lib/eligibility/cert'
-
-const CATEGORY_ORDER: CertCategory[] = [
-  'IT·데이터',
-  '전기·설비',
-  '건설·안전·중장비',
-  '회계·사무',
-  '보건·복지·조리',
-]
+import { CertificationsBrowser } from '@/components/CertificationsBrowser'
 
 const TRENDING_CERTS = [
   {
@@ -97,6 +89,41 @@ export default function CertificationsPage() {
           </button>
         </form>
 
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10">
+          <Link
+            href="/certifications/cbt"
+            className="group rounded-2xl bg-indigo-600 text-white p-4 shadow-xs hover:bg-indigo-700 transition-colors flex items-center justify-between gap-3"
+          >
+            <div>
+              <div className="text-[11px] font-semibold text-indigo-100 mb-0.5">무료 연습 · 즉시 채점</div>
+              <div className="text-sm font-bold flex items-center gap-1.5">
+                <MonitorCheck className="w-4 h-4" /> 모의 CBT 풀기
+              </div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-indigo-200 group-hover:translate-x-0.5 transition-transform" />
+          </Link>
+          <Link
+            href="/search?q=%EA%B5%AD%EB%AF%BC%EB%82%B4%EC%9D%BC%EB%B0%B0%EC%9B%80%EC%B9%B4%EB%93%9C"
+            className="group rounded-2xl bg-white border border-slate-200/80 p-4 shadow-xs hover:border-blue-300 transition-colors flex items-center justify-between gap-3"
+          >
+            <div>
+              <div className="text-[11px] font-semibold text-emerald-600 mb-0.5">국비 300~500만원 지원</div>
+              <div className="text-sm font-bold text-slate-900">국민내일배움카드 훈련</div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
+          </Link>
+          <Link
+            href="/search?q=%EC%9E%90%EA%B2%A9%EC%A6%9D+%EC%9D%91%EC%8B%9C%EB%A3%8C+%EC%A7%80%EC%9B%90"
+            className="group rounded-2xl bg-white border border-slate-200/80 p-4 shadow-xs hover:border-amber-300 transition-colors flex items-center justify-between gap-3"
+          >
+            <div>
+              <div className="text-[11px] font-semibold text-amber-600 mb-0.5">청년 50% 감면 · 지자체 지원</div>
+              <div className="text-sm font-bold text-slate-900">자격증 응시료 지원 찾기</div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-amber-600 group-hover:translate-x-0.5 transition-all" />
+          </Link>
+        </div>
+
         <section className="mb-10">
           <div className="flex items-center gap-2 mb-4">
             <Flame className="w-5 h-5 text-rose-500" />
@@ -127,46 +154,50 @@ export default function CertificationsPage() {
           </div>
         </section>
 
-        <section className="mb-10 space-y-6">
+        <section className="mb-10 space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-lg font-bold text-slate-900">분야별 주요 자격증 바로가기</h2>
             <span className="text-xs text-slate-500">
               목록에 없는 자격증도 위 검색창에 입력하면 전체 조회됩니다.
             </span>
           </div>
-
-          {CATEGORY_ORDER.map((category) => {
-            const items = CERTIFICATION_CATALOG.filter((c) => c.category === category)
-            if (items.length === 0) return null
-            return (
-              <div key={category} className="space-y-2.5">
-                <h3 className="text-sm font-bold text-slate-700">{category}</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                  {items.map((cert) => (
-                    <Link
-                      key={cert.id}
-                      href={`/search?q=${encodeURIComponent(cert.name)}`}
-                      className="group bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-blue-300 hover:shadow-md transition-all"
-                    >
-                      <div className="flex items-center justify-between mb-2.5">
-                        <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-semibold">
-                          {['기술사', '기능장', '기사', '산업기사', '기능사'].includes(cert.series)
-                            ? `국가기술자격 · ${cert.series}`
-                            : cert.series}
-                        </span>
-                        <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
-                      </div>
-                      <div className="text-base font-bold text-slate-900 mb-1.5">{cert.name}</div>
-                      <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
-                        {cert.eligibilitySummary}
-                      </p>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )
-          })}
+          <CertificationsBrowser />
         </section>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10">
+          <Link
+            href="/certifications/cbt"
+            className="group rounded-2xl bg-indigo-600 text-white p-4 shadow-xs hover:bg-indigo-700 transition-colors flex items-center justify-between gap-3"
+          >
+            <div>
+              <div className="text-[11px] font-semibold text-indigo-100 mb-0.5">무료 연습 · 즉시 채점</div>
+              <div className="text-sm font-bold flex items-center gap-1.5">
+                <MonitorCheck className="w-4 h-4" /> 모의 CBT 풀기
+              </div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-indigo-200 group-hover:translate-x-0.5 transition-transform" />
+          </Link>
+          <Link
+            href="/search?q=%EA%B5%AD%EB%AF%BC%EB%82%B4%EC%9D%BC%EB%B0%B0%EC%9B%80%EC%B9%B4%EB%93%9C"
+            className="group rounded-2xl bg-white border border-slate-200/80 p-4 shadow-xs hover:border-blue-300 transition-colors flex items-center justify-between gap-3"
+          >
+            <div>
+              <div className="text-[11px] font-semibold text-emerald-600 mb-0.5">국비 300~500만원 지원</div>
+              <div className="text-sm font-bold text-slate-900">국민내일배움카드 훈련</div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
+          </Link>
+          <Link
+            href="/search?q=%EC%9E%90%EA%B2%A9%EC%A6%9D+%EC%9D%91%EC%8B%9C%EB%A3%8C+%EC%A7%80%EC%9B%90"
+            className="group rounded-2xl bg-white border border-slate-200/80 p-4 shadow-xs hover:border-amber-300 transition-colors flex items-center justify-between gap-3"
+          >
+            <div>
+              <div className="text-[11px] font-semibold text-amber-600 mb-0.5">청년 50% 감면 · 지자체 지원</div>
+              <div className="text-sm font-bold text-slate-900">자격증 응시료 지원 찾기</div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-amber-600 group-hover:translate-x-0.5 transition-all" />
+          </Link>
+        </div>
 
         <section className="mb-10">
           <h2 className="text-lg font-bold text-slate-900 mb-4">상황별 검색 예시</h2>

@@ -15,12 +15,14 @@ import {
   Sparkles,
   Filter,
   Calculator,
+  MonitorCheck,
 } from 'lucide-react'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { BookmarkButton } from '@/components/BookmarkButton'
 import { IncomeCalculatorModal } from '@/components/IncomeCalculator'
 import { recordSearchHistory } from '@/lib/user/preferences'
+import { findCbtExamByCertName } from '@/lib/cbt/questions'
 
 interface SearchResult {
   id: string
@@ -787,6 +789,22 @@ function SearchResults() {
                   </h2>
                 </div>
                 <div className="flex flex-wrap gap-2">
+                  {(() => {
+                    const matchedCbt = findCbtExamByCertName(certSection.certName)
+                    return (
+                      <Link
+                        href={
+                          matchedCbt
+                            ? `/certifications/cbt/${matchedCbt.id}`
+                            : '/certifications/cbt'
+                        }
+                        className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100 transition-colors"
+                      >
+                        <MonitorCheck className="w-3.5 h-3.5" />{' '}
+                        {matchedCbt ? '모의 CBT 풀기' : '모의 CBT 연습'}
+                      </Link>
+                    )
+                  })()}
                   <a
                     href={certSection.schedule.cert.qnetSelfCheckUrl}
                     target="_blank"
