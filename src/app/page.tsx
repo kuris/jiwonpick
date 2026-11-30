@@ -51,52 +51,54 @@ export default function HomePage() {
       />
 
       <FloatingIcons />
-      <SituationFeedWidget />
 
       <Header />
 
-      <main className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-12">
-        {/* Hero */}
-        <section className="text-center max-w-2xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-slate-200/80 shadow-xs text-xs font-medium text-slate-600 mb-6">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            정부24 · 기업마당 공공데이터 통합 검색
+      <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-12">
+        {/* Hero + Search + Situation Chat Feed */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-14">
+          <div className="lg:col-span-8 text-center lg:text-left">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-slate-200/80 shadow-xs text-xs font-medium text-slate-600 mb-5">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              정부24 · 기업마당 · 장학재단 · 복지자원 통합 검색
+            </div>
+
+            <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.2] mb-4">
+              나에게 맞는 정부 지원금,{' '}
+              <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                한 번에.
+              </span>
+            </h1>
+            <p className="text-slate-500 text-base sm:text-lg leading-relaxed mb-8">
+              몰라서 놓치는 지원 혜택이 없도록, 흩어진 공고를 쉽고 빠르게 찾아보세요.
+            </p>
+
+            <form
+              action="/search"
+              className="group relative flex items-center bg-white rounded-2xl border border-slate-200/90 shadow-[0_8px_30px_rgb(15,23,42,0.06)] focus-within:border-blue-500/60 focus-within:ring-4 focus-within:ring-blue-500/10 transition-all"
+            >
+              <Search className="w-5 h-5 text-slate-400 ml-5 shrink-0 group-focus-within:text-blue-600 transition-colors" />
+              <input
+                type="text"
+                name="q"
+                placeholder="상황이나 키워드 입력 (예: 40세 창업, 서울 1인가구)"
+                className="w-full h-14 sm:h-16 px-4 bg-transparent text-base sm:text-lg text-slate-900 placeholder:text-slate-400 focus:outline-none"
+              />
+              <button
+                type="submit"
+                aria-label="검색"
+                className="mr-2.5 px-5 h-10 sm:h-11 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold rounded-xl hover:brightness-110 active:scale-[0.98] transition-all shrink-0 shadow-sm shadow-blue-600/20 cursor-pointer"
+              >
+                검색
+              </button>
+            </form>
+
+            <HomeKeywordChips keywords={recommendedKeywords} />
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.2] mb-4">
-            나에게 맞는 정부 지원금,{' '}
-            <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              한 번에.
-            </span>
-          </h1>
-          <p className="text-slate-500 text-base sm:text-lg leading-relaxed">
-            몰라서 놓치는 지원 혜택이 없도록, 흩어진 공고를 쉽고 빠르게 찾아보세요.
-          </p>
-        </section>
-
-        {/* Search */}
-        <section className="max-w-2xl mx-auto mb-14">
-          <form
-            action="/search"
-            className="group relative flex items-center bg-white rounded-2xl border border-slate-200/90 shadow-[0_8px_30px_rgb(15,23,42,0.06)] focus-within:border-blue-500/60 focus-within:ring-4 focus-within:ring-blue-500/10 transition-all"
-          >
-            <Search className="w-5 h-5 text-slate-400 ml-5 shrink-0 group-focus-within:text-blue-600 transition-colors" />
-            <input
-              type="text"
-              name="q"
-              placeholder="어떤 지원사업을 찾으시나요? (예: 청년월세, 창업)"
-              className="w-full h-14 sm:h-16 px-4 bg-transparent text-base sm:text-lg text-slate-900 placeholder:text-slate-400 focus:outline-none"
-            />
-            <button
-              type="submit"
-              aria-label="검색"
-              className="mr-2.5 px-5 h-10 sm:h-11 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold rounded-xl hover:brightness-110 active:scale-[0.98] transition-all shrink-0 shadow-sm shadow-blue-600/20 cursor-pointer"
-            >
-              검색
-            </button>
-          </form>
-
-          <HomeKeywordChips keywords={recommendedKeywords} />
+          <div className="lg:col-span-4 hidden lg:block">
+            <SituationFeedWidget />
+          </div>
         </section>
 
         {/* Bento Quick Actions */}

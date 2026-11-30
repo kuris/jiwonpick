@@ -10,7 +10,7 @@ export function HomeKeywordChips({ keywords }: { keywords: string[] }) {
   const router = useRouter()
 
   return (
-    <div className="flex flex-wrap justify-center items-center gap-2 mt-5">
+    <div className="flex flex-wrap justify-center lg:justify-start items-center gap-2 mt-5">
       <span className="text-xs font-medium text-slate-400 mr-1">인기 키워드</span>
       {keywords.map((kw) => (
         <button

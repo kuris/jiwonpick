@@ -1,8 +1,7 @@
 'use client'
 
-import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { MessageCircle, Search, X } from 'lucide-react'
+import { MessageCircle, Search } from 'lucide-react'
 
 const SITUATION_EXAMPLES = [
   { query: '40세 창업', desc: '만 40세 + 창업 분야 함께 검색' },
@@ -19,47 +18,26 @@ const SITUATION_EXAMPLES = [
 ]
 
 /**
- * 홈 우측 하단에 채팅창처럼 상황별 검색 예시가 계속 스크롤되는 위젯.
- * 클릭하면 해당 상황 검색어로 바로 이동합니다.
+ * 홈 우측 영역에 채팅창처럼 상황별 검색 예시가 계속 스크롤되는 카드 위젯.
+ * 본문을 가리지 않도록 레이아웃 그리드 안에 배치됩니다.
  */
 export function SituationFeedWidget() {
   const router = useRouter()
-  const [minimized, setMinimized] = useState(false)
-
-  if (minimized) {
-    return (
-      <button
-        type="button"
-        onClick={() => setMinimized(false)}
-        className="hidden xl:inline-flex fixed right-6 bottom-6 z-30 items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg hover:bg-blue-600 transition-colors cursor-pointer"
-      >
-        <MessageCircle className="w-4 h-4" />
-        상황별 검색 예시
-      </button>
-    )
-  }
 
   return (
     <aside
       aria-label="상황별 검색 예시"
-      className="hidden xl:flex fixed right-6 bottom-6 z-30 w-72 flex-col rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-[0_12px_36px_-8px_rgba(15,23,42,0.14)] overflow-hidden"
+      className="w-full flex flex-col rounded-3xl bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-[0_12px_36px_-8px_rgba(15,23,42,0.08)] overflow-hidden"
     >
       <div className="px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-bold">
           <MessageCircle className="w-4 h-4" />
           이렇게 검색해 보세요
         </div>
-        <button
-          type="button"
-          onClick={() => setMinimized(true)}
-          aria-label="예시 창 닫기"
-          className="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
-        >
-          <X className="w-3.5 h-3.5" />
-        </button>
+        <span className="text-[10px] font-medium text-blue-100">클릭 시 바로 검색</span>
       </div>
 
-      <div className="relative h-56 overflow-hidden px-3 py-2 bg-slate-50/70">
+      <div className="relative h-64 overflow-hidden px-3 py-2 bg-slate-50/70">
         <div className="animate-chat-scroll space-y-2.5">
           {[...SITUATION_EXAMPLES, ...SITUATION_EXAMPLES].map((item, idx) => (
             <button
