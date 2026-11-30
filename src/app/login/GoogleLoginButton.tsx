@@ -1,14 +1,37 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import type { User } from '@supabase/supabase-js'
+import { CheckCircle2, LogOut } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
 /**
- * Google OAuth 로그인을 시작하는 클라이언트 버튼 컴포넌트.
+ * 로그인 상태에 따라 Google OAuth 로그인 버튼 또는 현재 로그인 계정 정보를 표시합니다.
  */
 export function GoogleLoginButton() {
+  const router = useRouter()
+  const [user, setUser] = useState<User | null>(null)
+  const [checking, setChecking] = useState(true)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getUser().then(({ data }) => {
+      setUser(data.user ?? null)
+      setChecking(false)
+    })
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+      setChecking(false)
+    })
+
+    return () => subscription.unsubscribe()
+  }, [])
 
   const handleGoogleLogin = async () => {
     setLoading(true)
@@ -31,6 +54,52 @@ export function GoogleLoginButton() {
       setError('로그인 요청 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.')
       setLoading(false)
     }
+  }
+
+  const handleLogout = async () => {
+    setLoading(true)
+    const supabase = createClient()
+    await supabase.auth.signOut()
+    setUser(null)
+    setLoading(false)
+    router.refresh()
+  }
+
+  if (checking) {
+    return <div className="h-12 w-full rounded-xl bg-slate-100 animate-pulse" />
+  }
+
+  if (user) {
+    const displayName =
+      user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      user.email?.split('@')[0]
+
+    return (
+      <div className="space-y-3 text-left">
+        <div className="rounded-2xl bg-emerald-50/80 border border-emerald-200/80 p-4 flex items-start gap-3">
+          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-slate-900 truncate">
+              {displayName}님, 로그인되어 있습니다
+            </p>
+            {user.email && (
+              <p className="text-xs text-slate-500 truncate mt-0.5">{user.email}</p>
+            )}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={loading}
+          className="w-full h-11 border border-slate-200 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 transition-all cursor-pointer disabled:opacity-60"
+        >
+          <LogOut className="w-4 h-4" />
+          {loading ? '로그아웃 중...' : '로그아웃'}
+        </button>
+      </div>
+    )
   }
 
   return (

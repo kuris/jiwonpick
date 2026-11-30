@@ -1,9 +1,11 @@
 'use client'
 
-import { Suspense } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { Search, Sparkles } from 'lucide-react'
+import { usePathname, useRouter } from 'next/navigation'
+import { LogOut, Search, Sparkles, User as UserIcon } from 'lucide-react'
+import type { User } from '@supabase/supabase-js'
+import { createClient } from '@/lib/supabase/client'
 
 interface HeaderProps {
   searchQuery?: string
@@ -16,7 +18,20 @@ const navItems = [
   { href: '/region', label: '지역별 지원' },
 ]
 
-function DesktopNavLinks({ activePath }: { activePath?: string | null }) {
+function DesktopNavLinks({
+  activePath,
+  user,
+  onLogout,
+}: {
+  activePath?: string | null
+  user?: User | null
+  onLogout?: () => void
+}) {
+  const displayName =
+    user?.user_metadata?.full_name ||
+    user?.user_metadata?.name ||
+    user?.email?.split('@')[0]
+
   return (
     <nav className="hidden md:flex items-center gap-1 text-sm font-medium">
       {navItems.map((item) => {
@@ -37,19 +52,64 @@ function DesktopNavLinks({ activePath }: { activePath?: string | null }) {
         )
       })}
       <div className="w-px h-4 bg-slate-200 mx-2" />
-      <Link
-        href="/login"
-        className="px-4 py-2 bg-slate-900 text-white rounded-xl hover:bg-slate-800 active:scale-[0.98] transition-all text-sm font-medium shadow-sm"
-      >
-        로그인
-      </Link>
+      {user ? (
+        <div className="flex items-center gap-2">
+          <Link
+            href="/login"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200/70 transition-colors text-xs font-semibold"
+          >
+            <UserIcon className="w-3.5 h-3.5 text-blue-600" />
+            <span>{displayName || '내 계정'}</span>
+          </Link>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors text-xs font-medium cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            로그아웃
+          </button>
+        </div>
+      ) : (
+        <Link
+          href="/login"
+          className="px-4 py-2 bg-slate-900 text-white rounded-xl hover:bg-slate-800 active:scale-[0.98] transition-all text-sm font-medium shadow-sm"
+        >
+          로그인
+        </Link>
+      )}
     </nav>
   )
 }
 
 function DesktopNav() {
   const pathname = usePathname()
-  return <DesktopNavLinks activePath={pathname} />
+  const router = useRouter()
+  const [user, setUser] = useState<User | null>(null)
+
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getUser().then(({ data }) => {
+      setUser(data.user ?? null)
+    })
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+    })
+
+    return () => subscription.unsubscribe()
+  }, [])
+
+  const handleLogout = async () => {
+    const supabase = createClient()
+    await supabase.auth.signOut()
+    setUser(null)
+    router.refresh()
+  }
+
+  return <DesktopNavLinks activePath={pathname} user={user} onLogout={handleLogout} />
 }
 
 export function Header({ searchQuery, showSearch = false }: HeaderProps) {
