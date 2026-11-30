@@ -1,5 +1,10 @@
 import { getKstTodayString } from '@/lib/eligibility/status'
-import type { CertificationSpec } from '@/lib/eligibility/cert'
+import {
+  buildQnetInfoUrl,
+  getEligibilitySummaryBySeries,
+  inferSeriesFromName,
+  type CertificationSpec,
+} from '@/lib/eligibility/cert'
 
 export interface QnetScheduleItem {
   round: string
@@ -23,8 +28,130 @@ export interface QnetCertResult {
 
 const QNET_SCHD_URL =
   'https://apis.data.go.kr/B490007/qualExamSchd/getQualExamSchdList'
+const QNET_QUAL_LIST_URL =
+  'http://openapi.q-net.or.kr/api/service/rest/InquiryListNationalQualifcationSVC/getList'
+const QNET_SELF_CHECK_URL =
+  'https://www.q-net.or.kr/anc001.do?id=anc00101&gSite=Q&gId='
 
 const lastValidQnetCache = new Map<string, QnetScheduleItem[]>()
+
+interface QnetQualListItem {
+  jmCd: string
+  jmFldNm: string
+  qualgbCd: 'T' | 'S'
+  seriesNm: string
+}
+
+let qualListCache: { fetchedAt: number; items: QnetQualListItem[] } | null = null
+const QUAL_LIST_CACHE_TTL_MS = 24 * 60 * 60 * 1000
+
+function extractXmlTag(block: string, tag: string): string {
+  const m = block.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'i'))
+  return m ? m[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim() : ''
+}
+
+/**
+ * 한국산업인력공단 국가자격 종목 목록(InquiryListNationalQualifcationSVC/getList)을 조회합니다.
+ * 조회 성공 시 24시간 메모리에 캐싱해 전체 국가자격 종목코드(jmCd)를 동적 매칭합니다.
+ */
+async function fetchQnetQualificationList(): Promise<QnetQualListItem[]> {
+  if (qualListCache && Date.now() - qualListCache.fetchedAt < QUAL_LIST_CACHE_TTL_MS) {
+    return qualListCache.items
+  }
+
+  const serviceKey = process.env.QNET_API_KEY || process.env.DATA_GO_KR_SERVICE_KEY
+  if (!serviceKey) return []
+
+  try {
+    const sp = new URLSearchParams({
+      serviceKey: decodeURIComponent(serviceKey),
+    })
+    const res = await fetch(`${QNET_QUAL_LIST_URL}?${sp}`, {
+      next: { revalidate: 86400 },
+      signal: AbortSignal.timeout(8000),
+    })
+    if (!res.ok) return qualListCache?.items || []
+
+    const xml = await res.text()
+    const blocks = xml.match(/<item>[\s\S]*?<\/item>/gi) || []
+    const items: QnetQualListItem[] = []
+    for (const block of blocks) {
+      const jmCd = extractXmlTag(block, 'jmcd')
+      const jmFldNm = extractXmlTag(block, 'jmfldnm')
+      if (!jmCd || !jmFldNm) continue
+      const qualgbRaw = extractXmlTag(block, 'qualgbcd')
+      const qualgbCd: 'T' | 'S' = qualgbRaw === 'S' ? 'S' : 'T'
+      const seriesNm = extractXmlTag(block, 'seriesnm') || inferSeriesFromName(jmFldNm)
+      items.push({ jmCd, jmFldNm, qualgbCd, seriesNm })
+    }
+
+    if (items.length > 0) {
+      qualListCache = { fetchedAt: Date.now(), items }
+    }
+    return items
+  } catch {
+    return qualListCache?.items || []
+  }
+}
+
+/**
+ * 검색된 자격증 이름에 해당하는 큐넷 종목코드(jmCd)를 카탈로그 또는 Q-Net 전체 목록에서 찾습니다.
+ */
+export async function resolveQnetCertification(
+  certName: string,
+  catalogMatch: CertificationSpec | null
+): Promise<CertificationSpec> {
+  if (catalogMatch?.jmCd) {
+    return catalogMatch
+  }
+
+  const normalizedTarget = certName.replace(/\s+/g, '').toLowerCase()
+  const list = await fetchQnetQualificationList()
+
+  if (list.length > 0 && normalizedTarget.length >= 2) {
+    const exact = list.find(
+      (item) => item.jmFldNm.replace(/\s+/g, '').toLowerCase() === normalizedTarget
+    )
+    const partial =
+      exact ||
+      list.find((item) =>
+        item.jmFldNm.replace(/\s+/g, '').toLowerCase().includes(normalizedTarget)
+      )
+
+    if (partial) {
+      return {
+        id: catalogMatch?.id || `qnet_${partial.jmCd}`,
+        name: catalogMatch?.name || partial.jmFldNm,
+        jmCd: partial.jmCd,
+        qualgbCd: partial.qualgbCd,
+        series: catalogMatch?.series || partial.seriesNm,
+        category: catalogMatch?.category,
+        aliases: catalogMatch?.aliases || [partial.jmFldNm],
+        qnetInfoUrl: buildQnetInfoUrl(partial.jmCd),
+        qnetSelfCheckUrl: catalogMatch?.qnetSelfCheckUrl || QNET_SELF_CHECK_URL,
+        eligibilitySummary:
+          catalogMatch?.eligibilitySummary || getEligibilitySummaryBySeries(partial.seriesNm),
+      }
+    }
+  }
+
+  if (catalogMatch) {
+    return catalogMatch
+  }
+
+  const series = inferSeriesFromName(certName)
+  return {
+    id: `custom_${normalizedTarget}`,
+    name: certName,
+    jmCd: '',
+    qualgbCd: 'T',
+    series,
+    aliases: [certName],
+    qnetInfoUrl: buildQnetInfoUrl(),
+    qnetSelfCheckUrl: QNET_SELF_CHECK_URL,
+    eligibilitySummary: getEligibilitySummaryBySeries(series),
+  }
+}
 
 function formatYmd(raw?: string): string {
   const s = (raw || '').trim()
@@ -75,6 +202,15 @@ export async function fetchQnetSchedule(
   cert: CertificationSpec,
   now = new Date()
 ): Promise<QnetCertResult> {
+  if (!cert.jmCd) {
+    return {
+      cert,
+      available: false,
+      reason: '큐넷 국가자격 종목코드(jmCd)를 확인하지 못했거나 큐넷 직접 조회가 필요한 종목입니다.',
+      schedules: [],
+    }
+  }
+
   const serviceKey = process.env.QNET_API_KEY || process.env.DATA_GO_KR_SERVICE_KEY
   if (!serviceKey) {
     return {
@@ -94,7 +230,7 @@ export async function fetchQnetSchedule(
       pageNo: '1',
       dataFormat: 'json',
       implYy,
-      qualgbCd: 'T',
+      qualgbCd: cert.qualgbCd || 'T',
       jmCd: cert.jmCd,
     })
 

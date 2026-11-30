@@ -26,7 +26,21 @@ export const WORK24_OFFICIAL_TRAINING_URL =
 
 function extractXmlTag(block: string, tag: string): string {
   const m = block.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'i'))
-  return m ? m[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim() : ''
+  return m
+    ? m[1]
+        .replace(/<!\[CDATA\[|\]\]>/g, '')
+        .replace(/&amp;/g, '&')
+        .trim()
+    : ''
+}
+
+function formatSelfPay(raw: string): string {
+  if (!raw) return '고용24 확인 필요'
+  const num = Number(raw.replace(/,/g, ''))
+  if (!Number.isNaN(num)) {
+    return num === 0 ? '0원 (국비지원)' : `${num.toLocaleString('ko-KR')}원`
+  }
+  return raw
 }
 
 /**
@@ -74,15 +88,17 @@ export async function fetchWork24Trainings(params: {
     const xml = await res.text()
     const blocks = xml.match(/<scn_list>[\s\S]*?<\/scn_list>/gi) || []
     const courses: Work24TrainingCourse[] = blocks.map((b, idx) => {
-      const title = extractXmlTag(b, 'subTitle') || extractXmlTag(b, 'title')
-      const institution = extractXmlTag(b, 'subTitleLink') || extractXmlTag(b, 'traInstNm') || '훈련기관'
+      const title = extractXmlTag(b, 'title') || extractXmlTag(b, 'subTitle')
+      const institution = extractXmlTag(b, 'subTitle') || extractXmlTag(b, 'traInstNm') || '훈련기관'
       const region = extractXmlTag(b, 'address') || '지역 확인 필요'
       const start = extractXmlTag(b, 'traStartDate')
       const end = extractXmlTag(b, 'traEndDate')
       const coursePeriod = start && end ? `${start} ~ ${end}` : '일정 확인 필요'
-      const selfPay = extractXmlTag(b, 'realMan') || '고용24 확인 필요'
+      const selfPay = formatSelfPay(extractXmlTag(b, 'realMan'))
       const link = extractXmlTag(b, 'titleLink') || WORK24_OFFICIAL_TRAINING_URL
-      const id = extractXmlTag(b, 'trprId') || String(idx)
+      const trprId = extractXmlTag(b, 'trprId') || String(idx)
+      const trprDegr = extractXmlTag(b, 'trprDegr')
+      const id = trprDegr ? `${trprId}_${trprDegr}` : `${trprId}_${idx}`
 
       const hasWeekend = /토|일|주말/.test(title)
       const weekendStatus = hasWeekend ? 'weekend' : 'check_required'

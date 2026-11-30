@@ -7,7 +7,7 @@ import {
   doesEventOverlapWeek,
   fetchSeoulCulturalEvents,
 } from '@/lib/api/seoulEvents'
-import { fetchQnetSchedule } from '@/lib/api/qnet'
+import { fetchQnetSchedule, resolveQnetCertification } from '@/lib/api/qnet'
 import { fetchWork24Trainings } from '@/lib/api/work24'
 import {
   evaluateCertFeeSupport,
@@ -194,10 +194,11 @@ export async function GET(request: NextRequest) {
     tokens.some((t) => /복지|자원|시설/.test(t))
 
   const isBroadAgeOnly = Boolean(parsed.ageFilter) && tokens.length === 0
-  const fetchKeywords = parsedCert.cert
-    ? ['자격증', '응시료', ...expandTokens(tokens)].slice(0, 5)
-    : tokens.length > 0
-    ? expandTokens(tokens)
+  const fetchKeywords =
+    parsedCert.cert || parsedCert.isCertOrFeeQuery
+      ? ['자격증', '응시료', ...expandTokens(tokens)].slice(0, 5)
+      : tokens.length > 0
+      ? expandTokens(tokens)
     : selectedIncomePct !== null
     ? ['중위소득', '저소득']
     : activeSigungu
@@ -498,24 +499,31 @@ export async function GET(request: NextRequest) {
       trainings: Awaited<ReturnType<typeof fetchWork24Trainings>>
     } | null = null
 
-    if (parsedCert.cert) {
-      const targetCert = parsedCert.cert
+    const certSearchKeyword =
+      parsedCert.cert?.name || parsedCert.extractedCertName || tokens[0] || ''
+
+    if (parsedCert.cert || parsedCert.isCertOrFeeQuery || typeFilter === 'cert') {
       tasks.push(
-        Promise.all([
-          fetchQnetSchedule(targetCert),
-          fetchWork24Trainings({
-            keyword: targetCert.name,
-            weekendOnly: parsedCert.weekendOnly,
-          }),
-        ]).then(([schedule, trainings]) => {
+        (async () => {
+          const resolvedCert = await resolveQnetCertification(
+            certSearchKeyword || '자격증·직업훈련',
+            parsedCert.cert
+          )
+          const [schedule, trainings] = await Promise.all([
+            fetchQnetSchedule(resolvedCert),
+            fetchWork24Trainings({
+              keyword: certSearchKeyword,
+              weekendOnly: parsedCert.weekendOnly,
+            }),
+          ])
           sourceStatus.qnet = { available: schedule.available, reason: schedule.reason }
           sourceStatus.work24 = { available: trainings.available, reason: trainings.reason }
           certSection = {
-            certName: targetCert.name,
+            certName: resolvedCert.name,
             schedule,
             trainings,
           }
-        })
+        })()
       )
     }
 
@@ -634,7 +642,7 @@ export async function GET(request: NextRequest) {
             title: item.title,
             target: item.target,
             summary: item.summary,
-            certName: parsedCert.cert?.name,
+            certName: parsedCert.cert?.name || parsedCert.extractedCertName || undefined,
           })
         : null
 
@@ -722,7 +730,7 @@ export async function GET(request: NextRequest) {
         sigungu: activeSigungu || null,
         thisWeek: parsed.thisWeekFilter,
         freeOnly: parsed.freeOnlyFilter,
-        certName: parsedCert.cert?.name || null,
+        certName: parsedCert.cert?.name || parsedCert.extractedCertName || null,
         weekendOnly: parsedCert.weekendOnly,
         keywords: tokens,
       },

@@ -765,7 +765,11 @@ function SearchResults() {
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold">
-                      국가기술자격 · {certSection.schedule.cert.series}
+                      {['기술사', '기능장', '기사', '산업기사', '기능사'].includes(
+                        certSection.schedule.cert.series
+                      )
+                        ? `국가기술자격 · ${certSection.schedule.cert.series}`
+                        : certSection.schedule.cert.series}
                     </span>
                     <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
                       {certSection.schedule.available && certSection.schedule.schedules[0]
