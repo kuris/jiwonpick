@@ -96,6 +96,39 @@ export const CERTIFICATION_CATALOG: CertificationSpec[] = [
     qnetSelfCheckUrl: 'https://license.korcham.net/',
     eligibilitySummary: '학력·경력 제한 없이 누구나 응시 가능 (대한상공회의소 주관 국가기술자격)',
   },
+  {
+    id: 'adsp',
+    name: 'ADsP (데이터분석 준전문가)',
+    jmCd: '',
+    series: '국가공인민간',
+    category: 'IT·데이터',
+    aliases: ['ADsP', 'adsp', '데이터분석준전문가', '데이터분석 준전문가'],
+    qnetInfoUrl: 'https://www.dataq.or.kr/',
+    qnetSelfCheckUrl: 'https://www.dataq.or.kr/',
+    eligibilitySummary: '학력·경력 제한 없이 누구나 응시 가능 (한국데이터산업진흥원 주관 국가공인 자격)',
+  },
+  {
+    id: 'sqld',
+    name: 'SQLD (SQL 개발자)',
+    jmCd: '',
+    series: '국가공인민간',
+    category: 'IT·데이터',
+    aliases: ['SQLD', 'sqld', 'SQL개발자', 'SQL 개발자'],
+    qnetInfoUrl: 'https://www.dataq.or.kr/',
+    qnetSelfCheckUrl: 'https://www.dataq.or.kr/',
+    eligibilitySummary: '학력·경력 제한 없이 누구나 응시 가능 (한국데이터산업진흥원 주관 국가공인 자격)',
+  },
+  {
+    id: 'gtq',
+    name: 'GTQ (그래픽기술자격)',
+    jmCd: '',
+    series: '국가공인민간',
+    category: 'IT·데이터',
+    aliases: ['GTQ', 'gtq', '그래픽기술자격', '포토샵자격증'],
+    qnetInfoUrl: 'https://license.kpc.or.kr/',
+    qnetSelfCheckUrl: 'https://license.kpc.or.kr/',
+    eligibilitySummary: '연령·학력·경력 제한 없이 누구나 응시 가능 (한국생산성본부 주관 국가공인 자격)',
+  },
 
   // 전기·설비
   {
@@ -198,6 +231,17 @@ export const CERTIFICATION_CATALOG: CertificationSpec[] = [
     qnetSelfCheckUrl: QNET_SELF_CHECK_URL,
     eligibilitySummary: getEligibilitySummaryBySeries('기능사'),
   },
+  {
+    id: 'drone_pilot',
+    name: '초경량비행장치 조종자 (드론)',
+    jmCd: '',
+    series: '국가자격',
+    category: '건설·안전·중장비',
+    aliases: ['드론자격증', '드론', '초경량비행장치'],
+    qnetInfoUrl: 'https://www.kotsa.or.kr/',
+    qnetSelfCheckUrl: 'https://www.kotsa.or.kr/',
+    eligibilitySummary: '만 14세 이상, 지정 전문교육기관 비행경력(1종 20시간 등) 이수 시 응시 가능 (한국교통안전공단)',
+  },
 
   // 회계·사무
   {
@@ -270,6 +314,17 @@ export const CERTIFICATION_CATALOG: CertificationSpec[] = [
     qnetInfoUrl: QNET_SEARCH_INFO_URL,
     qnetSelfCheckUrl: QNET_SELF_CHECK_URL,
     eligibilitySummary: getEligibilitySummaryBySeries('기능사'),
+  },
+  {
+    id: 'barista',
+    name: '바리스타',
+    jmCd: '',
+    series: '민간/직업훈련',
+    category: '보건·복지·조리',
+    aliases: ['바리스타', '바리스타2급', '바리스타1급'],
+    qnetInfoUrl: 'https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf2.do',
+    qnetSelfCheckUrl: 'https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf2.do',
+    eligibilitySummary: '별도 학력·경력 제한 없이 교육 이수 및 실기·필기 평가로 취득 가능 (국민내일배움카드 국비훈련 다수)',
   },
 ]
 
