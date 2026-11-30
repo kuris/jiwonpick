@@ -9,6 +9,7 @@ import {
 } from '@/lib/api/seoulEvents'
 import {
   evaluateAgeEligibility,
+  hasExtraQualificationRequirements,
   parseSearchQuery,
   type AgeEvaluation,
 } from '@/lib/eligibility/age'
@@ -54,6 +55,8 @@ interface SearchItem {
   regionInfo: RegionInfo
   statusInfo: StatusClassification
   ageEval?: AgeEvaluation
+  hasExtraRequirements?: boolean
+  matchReasons?: string[]
   recommendTier?: RecommendTier
   recommendReasons?: string[]
   recommendNeedsCheck?: boolean
@@ -396,6 +399,7 @@ export async function GET(request: NextRequest) {
                 sido: item.sido || null,
                 sigungu: item.sigungu || null,
                 displayLabel: [item.sido, item.sigungu].filter(Boolean).join(' ') || '지역 확인 필요',
+                locationBasis: 'unknown',
               },
               statusInfo: {
                 status: 'check_org',
@@ -459,6 +463,7 @@ export async function GET(request: NextRequest) {
                 sido: '서울',
                 sigungu: item.guname || null,
                 displayLabel: item.guname ? `서울 ${item.guname}` : '서울',
+                locationBasis: 'unknown',
               },
               statusInfo: {
                 status: 'check_org',
@@ -545,12 +550,61 @@ export async function GET(request: NextRequest) {
       results = recommended
     }
 
-    // 6) '지금 신청 가능' 및 '소득 기준' 필터
-    if (onlyApplyable) {
-      results = results.filter((item) => item.statusInfo.isNewApplyable)
-    }
+    // 6) 추가 자격 확인 필요 여부 및 추천 근거 생성
+    results = results.map((item) => {
+      const fullText = [item.title, item.summary, item.target, item.criteria]
+        .filter(Boolean)
+        .join(' ')
+      const hasExtraRequirements = hasExtraQualificationRequirements(fullText)
+      const matchReasons: string[] = []
+
+      if (item.ageEval?.status === 'matched') {
+        matchReasons.push(item.ageEval.badgeLabel)
+      } else if (item.ageEval?.status === 'partial') {
+        matchReasons.push(item.ageEval.badgeLabel)
+      }
+
+      if (activeRegion) {
+        if (item.regionInfo.sido === '전국') {
+          matchReasons.push('전국 신청 가능')
+        } else if (item.regionInfo.sido === activeRegion) {
+          if (item.regionInfo.locationBasis === 'residence') {
+            matchReasons.push(`${activeRegion} 거주 요건 일치`)
+          } else if (item.regionInfo.locationBasis === 'business') {
+            matchReasons.push(`${activeRegion} 사업장 소재지 일치`)
+          } else if (item.regionInfo.locationBasis === 'both') {
+            matchReasons.push(`${activeRegion} 거주·사업장 요건 일치`)
+          } else {
+            matchReasons.push(`${activeRegion} 공고 (거주·사업장 확인 필요)`)
+          }
+        }
+      } else if (activeSigungu && item.regionInfo.sigungu === activeSigungu) {
+        matchReasons.push(`${activeSigungu} 지역 일치`)
+      }
+
+      return {
+        ...item,
+        hasExtraRequirements,
+        matchReasons,
+      }
+    })
+
+    // 7) '지금 신청 가능' 및 '소득 기준' 필터 (신규 신청 불가 시 예정/확인필요 백업 보관)
     if (selectedIncomePct !== null && !Number.isNaN(selectedIncomePct)) {
       results = results.filter((item) => matchesIncomeLevel(item, selectedIncomePct))
+    }
+
+    let fallbackItems: SearchItem[] = []
+    if (onlyApplyable) {
+      const nonApplyable = results.filter(
+        (item) =>
+          !item.statusInfo.isNewApplyable &&
+          (item.statusInfo.status === 'upcoming' || item.statusInfo.status === 'check_org')
+      )
+      results = results.filter((item) => item.statusInfo.isNewApplyable)
+      if (results.length === 0) {
+        fallbackItems = nonApplyable.slice(0, 10)
+      }
     }
 
     // 7) 키워드 필터 (문화행사/복지/장학금 등 추가 데이터도 키워드 관련성 반영)
@@ -614,6 +668,7 @@ export async function GET(request: NextRequest) {
         keywords: tokens,
       },
       sourceStatus,
+      fallbackData: fallbackItems,
       data: results,
     })
   } catch (error) {

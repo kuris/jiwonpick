@@ -223,6 +223,13 @@ export function extractApplicantAgeConstraints(text: string): {
   return { ranges, explicitNoLimit }
 }
 
+export function hasExtraQualificationRequirements(text: string): boolean {
+  if (!text) return false
+  return /(?:소득|중위소득|재산|자산|업력|사업장|매출|청약통장|출생연도|무주택|건강보험료)/.test(
+    text
+  )
+}
+
 /**
  * 공고의 연령 조건과 사용자 나이 조건을 비교합니다.
  */
@@ -283,6 +290,6 @@ export function evaluateAgeEligibility(text: string, ageFilter: AgeFilter): AgeE
   return {
     status: 'matched',
     detectedRangeLabel: bestOverlap.rangeLabel,
-    badgeLabel: `연령 조건 일치 (${bestOverlap.rangeLabel})`,
+    badgeLabel: `${ageFilter.isDecade ? ageFilter.label : ageFilter.label} 조건 일치 (${bestOverlap.rangeLabel})`,
   }
 }

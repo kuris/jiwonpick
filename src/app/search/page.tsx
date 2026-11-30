@@ -62,6 +62,8 @@ interface SearchResult {
     partialRangeLabel?: string
     badgeLabel: string
   }
+  hasExtraRequirements?: boolean
+  matchReasons?: string[]
   recommendTier?: 'matched' | 'region_only' | 'excluded'
   recommendReasons?: string[]
   recommendNeedsCheck?: boolean
@@ -147,6 +149,18 @@ function ProgramCard({
               </span>
             )}
 
+            {item.statusInfo?.isNewApplyable && (
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">
+                지금 신청 가능
+              </span>
+            )}
+
+            {item.hasExtraRequirements && (
+              <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70">
+                추가 자격 확인 필요
+              </span>
+            )}
+
             {item.statusInfo?.applicationTypeLabel && (
               <span
                 className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
@@ -207,10 +221,14 @@ function ProgramCard({
             </p>
           )}
 
-          {/* 맞춤 추천 이유 */}
-          {showRecommendReasons && item.recommendReasons && item.recommendReasons.length > 0 && (
+          {/* 추천/일치 근거 */}
+          {((showRecommendReasons && item.recommendReasons && item.recommendReasons.length > 0) ||
+            (item.matchReasons && item.matchReasons.length > 0)) && (
             <div className="flex flex-wrap items-center gap-1.5 mb-3">
-              {item.recommendReasons.map((reason) => (
+              {(showRecommendReasons && item.recommendReasons?.length
+                ? item.recommendReasons
+                : item.matchReasons || []
+              ).map((reason) => (
                 <span
                   key={reason}
                   className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-blue-50/70 text-blue-700"
@@ -310,10 +328,13 @@ function SearchResults() {
   const recChildren = searchParams.get('children') || ''
 
   const [results, setResults] = useState<SearchResult[]>([])
+  const [fallbackResults, setFallbackResults] = useState<SearchResult[]>([])
   const [parsedQuery, setParsedQuery] = useState<ParsedQueryInfo | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showIncomeCalc, setShowIncomeCalc] = useState(false)
+  const [editingAge, setEditingAge] = useState(false)
+  const [ageDraft, setAgeDraft] = useState('')
 
   const currentSearchUrl = useMemo(() => {
     const qs = searchParams.toString()
@@ -329,6 +350,7 @@ function SearchResults() {
         const data = await res.json()
         if (data.success) {
           setResults(data.data)
+          setFallbackResults(data.fallbackData || [])
           setParsedQuery(data.parsedQuery || null)
           const label =
             query ||
@@ -368,6 +390,25 @@ function SearchResults() {
       }
       p.delete('age')
     })
+  }
+
+  const applyNewAgeToken = (newAgeText: string) => {
+    const clean = newAgeText.trim()
+    if (!clean) {
+      removeAgeFromQuery()
+      setEditingAge(false)
+      return
+    }
+    const normalized = /^\d+$/.test(clean) ? `${clean}세` : clean
+    updateParams((p) => {
+      if (parsedQuery?.ageRawToken) {
+        const replaced = query.replace(parsedQuery.ageRawToken, normalized).replace(/\s+/g, ' ').trim()
+        p.set('q', replaced)
+      } else {
+        p.set('q', `${normalized} ${query}`.trim())
+      }
+    })
+    setEditingAge(false)
   }
 
   const removeRegionFilter = () => {
@@ -481,25 +522,95 @@ function SearchResults() {
             </span>
           )}
           {parsedQuery?.ageLabel && (
-            <button
-              type="button"
-              onClick={removeAgeFromQuery}
-              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition-colors cursor-pointer"
-            >
-              적용 조건: {parsedQuery.ageLabel}
-              <X className="w-3.5 h-3.5" />
-            </button>
+            editingAge ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  applyNewAgeToken(ageDraft)
+                }}
+                className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-full bg-blue-50 border border-blue-300"
+              >
+                <input
+                  type="text"
+                  value={ageDraft}
+                  onChange={(e) => setAgeDraft(e.target.value)}
+                  placeholder="예: 35세, 40대"
+                  autoFocus
+                  className="w-24 text-xs font-semibold text-blue-900 bg-transparent focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="text-[11px] font-bold text-blue-700 px-1.5 cursor-pointer"
+                >
+                  적용
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingAge(false)}
+                  className="text-blue-500 cursor-pointer"
+                  aria-label="수정 취소"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </form>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-xs font-semibold text-blue-700">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAgeDraft(parsedQuery.ageRawToken || '')
+                    setEditingAge(true)
+                  }}
+                  className="hover:underline cursor-pointer"
+                  title="클릭하여 나이 조건 수정"
+                >
+                  {parsedQuery.ageLabel}
+                </button>
+                <button
+                  type="button"
+                  onClick={removeAgeFromQuery}
+                  aria-label="연령 조건 제거"
+                  className="hover:text-blue-900 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </span>
+            )
           )}
 
           {activeRegionLabel && (
-            <button
-              type="button"
-              onClick={removeRegionFilter}
-              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors cursor-pointer"
-            >
-              지역: {activeRegionLabel}
-              <X className="w-3.5 h-3.5" />
-            </button>
+            <span className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700">
+              <select
+                aria-label="지역 조건 변경"
+                value={activeRegionLabel}
+                onChange={(e) =>
+                  updateParams((p) => {
+                    const nextRegion = e.target.value
+                    if (parsedQuery?.region && query.includes(parsedQuery.region)) {
+                      p.set('q', query.replace(parsedQuery.region, nextRegion).trim())
+                      p.delete('region')
+                    } else {
+                      p.set('region', nextRegion)
+                    }
+                  })
+                }
+                className="bg-transparent font-semibold text-emerald-700 focus:outline-none cursor-pointer"
+              >
+                {['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'].map((r) => (
+                  <option key={r} value={r} className="text-slate-900 bg-white">
+                    지역: {r}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={removeRegionFilter}
+                aria-label="지역 조건 제거"
+                className="hover:text-emerald-900 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </span>
           )}
 
           {isRecommendMode && recAge && (
@@ -586,38 +697,62 @@ function SearchResults() {
         )}
 
         {!loading && !error && results.length === 0 && (
-          <div className="bg-white rounded-2xl border border-slate-200/80 text-center py-16 px-4">
-            <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
-              <SearchX className="w-6 h-6" />
+          <div className="space-y-6">
+            <div className="bg-white rounded-2xl border border-slate-200/80 text-center py-12 px-4">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                <SearchX className="w-6 h-6" />
+              </div>
+              <p className="font-semibold text-slate-900">
+                {onlyApplyable
+                  ? '현재 바로 신규 신청할 수 있는 공고가 없습니다.'
+                  : '조건에 맞는 검색 결과가 없습니다.'}
+              </p>
+              <p className="text-sm text-slate-500 mt-1.5">
+                {onlyApplyable
+                  ? '아래에서 접수 예정이거나 기관 확인이 필요한 관련 공고를 확인하거나, 직접 필터를 넓혀보세요.'
+                  : parsedQuery?.ageLabel
+                  ? '연령 조건을 수정·제거하거나 더 넓은 키워드(예: 창업, 생활비, 주거)로 검색해 보세요.'
+                  : '다른 키워드나 카테고리로 다시 검색해 보세요.'}
+              </p>
+              <div className="flex flex-wrap justify-center gap-2 mt-5">
+                {onlyApplyable && (
+                  <button
+                    type="button"
+                    onClick={toggleApplyable}
+                    className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    전체 접수 상태 보기
+                  </button>
+                )}
+                {parsedQuery?.ageLabel && (
+                  <button
+                    type="button"
+                    onClick={removeAgeFromQuery}
+                    className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    연령 조건 제거하고 검색
+                  </button>
+                )}
+              </div>
             </div>
-            <p className="font-semibold text-slate-900">조건에 맞는 검색 결과가 없습니다.</p>
-            <p className="text-sm text-slate-500 mt-1.5">
-              {onlyApplyable
-                ? '‘지금 신청 가능만 보기’ 필터를 해제하거나 다른 키워드로 검색해 보세요.'
-                : parsedQuery?.ageLabel
-                ? '연령 조건을 제거하거나 더 넓은 키워드(예: 창업, 생활비, 주거)로 검색해 보세요.'
-                : '다른 키워드나 카테고리로 다시 검색해 보세요.'}
-            </p>
-            <div className="flex flex-wrap justify-center gap-2 mt-5">
-              {onlyApplyable && (
-                <button
-                  type="button"
-                  onClick={toggleApplyable}
-                  className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer"
-                >
-                  전체 상태 보기
-                </button>
-              )}
-              {parsedQuery?.ageLabel && (
-                <button
-                  type="button"
-                  onClick={removeAgeFromQuery}
-                  className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold cursor-pointer"
-                >
-                  연령 조건 제거하고 검색
-                </button>
-              )}
-            </div>
+
+            {onlyApplyable && fallbackResults.length > 0 && (
+              <section>
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 mb-3">
+                  접수 예정 · 기관 확인이 필요한 관련 공고 ({fallbackResults.length})
+                </h2>
+                <div className="space-y-3.5">
+                  {fallbackResults.map((item) => (
+                    <ProgramCard
+                      key={item.id}
+                      item={item}
+                      returnTo={currentSearchUrl}
+                      showRecommendReasons={isRecommendMode}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         )}
 

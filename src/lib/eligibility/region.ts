@@ -5,6 +5,8 @@ export interface RegionInfo {
   sigungu: string | null
   /** 화면 표시용 라벨 (예: '전국', '서울 중구', '충남 당진시') */
   displayLabel: string
+  /** 거주지 요건 / 사업장 소재지 요건 구분 */
+  locationBasis: 'residence' | 'business' | 'both' | 'unknown'
 }
 
 const SIDO_PATTERNS: Array<{ pattern: RegExp; sido: string }> = [
@@ -27,8 +29,17 @@ const SIDO_PATTERNS: Array<{ pattern: RegExp; sido: string }> = [
   { pattern: /제주특별자치도|제주도|제주/, sido: '제주' },
 ]
 
+function detectLocationBasis(text: string): RegionInfo['locationBasis'] {
+  const hasResidence = /(?:거주|주민등록|전입|구민|시민|도민|세대원)/.test(text)
+  const hasBusiness = /(?:사업장|본점|지점|소재지|창업기업|중소기업|소상공인)/.test(text)
+  if (hasResidence && hasBusiness) return 'both'
+  if (hasBusiness) return 'business'
+  if (hasResidence) return 'residence'
+  return 'unknown'
+}
+
 /**
- * 기관명·기관유형·제목·대상에서 적용 지역(전국/시도/시군구)을 판별합니다.
+ * 기관명·기관유형·제목·대상에서 적용 지역(전국/시도/시군구)과 거주지/사업장 구분을 판별합니다.
  */
 export function extractRegionInfo(params: {
   organization?: string
@@ -39,6 +50,7 @@ export function extractRegionInfo(params: {
   const org = (params.organization || '').trim()
   const orgType = (params.orgType || '').trim()
   const title = (params.title || '').trim()
+  const locationBasis = detectLocationBasis(`${title} ${params.target || ''}`)
 
   // 1) 소관기관명에서 시도 + 시군구 확인
   for (const { pattern, sido } of SIDO_PATTERNS) {
@@ -51,6 +63,7 @@ export function extractRegionInfo(params: {
         sido,
         sigungu,
         displayLabel: sigungu ? `${sido} ${sigungu}` : sido,
+        locationBasis,
       }
     }
   }
@@ -62,6 +75,7 @@ export function extractRegionInfo(params: {
         sido,
         sigungu: null,
         displayLabel: sido,
+        locationBasis,
       }
     }
   }
@@ -76,6 +90,7 @@ export function extractRegionInfo(params: {
       sido: '전국',
       sigungu: null,
       displayLabel: '전국',
+      locationBasis,
     }
   }
 
@@ -83,6 +98,7 @@ export function extractRegionInfo(params: {
     sido: null,
     sigungu: null,
     displayLabel: '지역 확인 필요',
+    locationBasis,
   }
 }
 
