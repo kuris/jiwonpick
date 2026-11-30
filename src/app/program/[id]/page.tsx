@@ -1,12 +1,27 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, ExternalLink, Building2, Calendar, Users, FileText, AlertCircle } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Building2, Calendar, Users, FileText, AlertCircle, Tag } from 'lucide-react'
 import { fetchGov24ServiceDetail } from '@/lib/api/gov24'
+import { fetchBizinfoProgramById } from '@/lib/api/bizinfo'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 
 interface Props {
   params: Promise<{ id: string }>
+}
+
+interface NormalizedProgram {
+  source: 'gov24' | 'bizinfo'
+  sourceName: string
+  category?: string
+  title: string
+  summary?: string
+  target?: string
+  content?: string
+  period?: string
+  method?: string
+  organization?: string
+  url?: string
 }
 
 export default function ProgramDetailPage({ params }: Props) {
@@ -40,23 +55,54 @@ function ProgramDetailFallback() {
   )
 }
 
-async function ProgramDetail({ params }: Props) {
-  const { id } = await params
+async function loadProgram(id: string): Promise<NormalizedProgram | null> {
   const [source, ...idParts] = id.split('_')
   const sourceId = idParts.join('_')
 
-  let program: Awaited<ReturnType<typeof fetchGov24ServiceDetail>> = null
-
   if (source === 'gov24') {
-    try {
-      program = await fetchGov24ServiceDetail(sourceId)
-    } catch (e) {
-      console.error(e)
+    const raw = await fetchGov24ServiceDetail(sourceId)
+    if (!raw) return null
+    return {
+      source: 'gov24',
+      sourceName: '행정안전부 공공서비스',
+      title: raw.서비스명,
+      summary: raw.서비스목적요약 || raw.서비스목적,
+      target: raw.지원대상,
+      content: raw.지원내용,
+      period: raw.신청기한,
+      method: raw.신청방법,
+      organization: raw.소관기관명,
+      url: raw.온라인신청사이트URL || raw.상세조회URL,
     }
   }
 
-  if (!program && source !== 'bizinfo') {
-    // 기업마당은 목록에서 상세 정보 대부분 제공되므로 별도 호출 없이 안내
+  if (source === 'bizinfo') {
+    const raw = await fetchBizinfoProgramById(sourceId)
+    if (!raw) return null
+    return {
+      source: 'bizinfo',
+      sourceName: '기업마당',
+      category: raw.pldirSportRealmLclasCodeNm,
+      title: raw.pblancNm,
+      summary: raw.bsnsSumryCn,
+      target: raw.trgetNm,
+      period: raw.reqstBeginEndDe,
+      organization: raw.jrsdInsttNm || raw.excInsttNm,
+      url: raw.pblancUrl,
+    }
+  }
+
+  return null
+}
+
+async function ProgramDetail({ params }: Props) {
+  const { id } = await params
+
+  let program: NormalizedProgram | null = null
+  try {
+    program = await loadProgram(id)
+  } catch (e) {
+    console.error(e)
   }
 
   if (!program) {
@@ -72,75 +118,88 @@ async function ProgramDetail({ params }: Props) {
     <>
       <div className="bg-white rounded-3xl shadow-[0_4px_24px_-4px_rgba(15,23,42,0.05)] border border-slate-200/80 overflow-hidden">
         <div className="p-6 sm:p-8 border-b border-slate-100">
-          <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700">
-            행정안전부 공공서비스
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`inline-block text-xs font-semibold px-3 py-1 rounded-full ${
+                program.source === 'gov24'
+                  ? 'bg-blue-50 text-blue-700'
+                  : 'bg-emerald-50 text-emerald-700'
+              }`}
+            >
+              {program.sourceName}
+            </span>
+            {program.category && (
+              <span className="inline-flex items-center gap-1 text-xs font-medium px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+                <Tag className="w-3 h-3" /> {program.category}
+              </span>
+            )}
+          </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-3.5 leading-snug">
-            {program.서비스명}
+            {program.title}
           </h1>
-          {program.서비스목적요약 && (
-            <p className="text-slate-600 mt-3 leading-relaxed">{program.서비스목적요약}</p>
+          {program.summary && (
+            <p className="text-slate-600 mt-3 leading-relaxed whitespace-pre-line">{program.summary}</p>
           )}
         </div>
 
         <div className="p-6 sm:p-8 space-y-7">
-          {program.지원대상 && (
+          {program.target && (
             <div>
               <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 mb-2">
                 <Users className="w-4 h-4 text-blue-600" /> 지원 대상
               </h2>
               <p className="text-sm sm:text-base text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50/80 rounded-2xl p-4 border border-slate-100">
-                {program.지원대상}
+                {program.target}
               </p>
             </div>
           )}
 
-          {program.지원내용 && (
+          {program.content && (
             <div>
               <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 mb-2">
                 <FileText className="w-4 h-4 text-blue-600" /> 지원 내용
               </h2>
               <p className="text-sm sm:text-base text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50/80 rounded-2xl p-4 border border-slate-100">
-                {program.지원내용}
+                {program.content}
               </p>
             </div>
           )}
 
-          {program.신청기한 && (
+          {program.period && (
             <div>
               <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 mb-2">
                 <Calendar className="w-4 h-4 text-blue-600" /> 신청 기간
               </h2>
-              <p className="text-sm sm:text-base text-slate-700">{program.신청기한}</p>
+              <p className="text-sm sm:text-base text-slate-700">{program.period}</p>
             </div>
           )}
 
-          {program.신청방법 && (
+          {program.method && (
             <div>
               <h2 className="text-sm font-bold text-slate-900 mb-2">신청 방법</h2>
               <p className="text-sm sm:text-base text-slate-700 whitespace-pre-line leading-relaxed">
-                {program.신청방법}
+                {program.method}
               </p>
             </div>
           )}
 
-          {program.소관기관명 && (
+          {program.organization && (
             <div>
               <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 mb-2">
                 <Building2 className="w-4 h-4 text-blue-600" /> 담당 기관
               </h2>
-              <p className="text-sm sm:text-base text-slate-700">{program.소관기관명}</p>
+              <p className="text-sm sm:text-base text-slate-700">{program.organization}</p>
             </div>
           )}
         </div>
 
-        {program.온라인신청사이트URL && (
+        {program.url && (
           <div className="p-6 sm:p-8 bg-slate-50/80 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <p className="text-xs text-slate-500">
               신청은 해당 기관 공식 페이지에서 진행됩니다.
             </p>
             <a
-              href={program.온라인신청사이트URL}
+              href={program.url}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold rounded-xl hover:brightness-110 transition-all shadow-sm shadow-blue-600/20"
@@ -154,7 +213,7 @@ async function ProgramDetail({ params }: Props) {
       <div className="mt-6 p-4 bg-amber-50/80 border border-amber-200/80 rounded-2xl text-xs sm:text-sm text-amber-900 flex items-start gap-2.5">
         <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
         <span>
-          본 정보는 공공데이터포털 API를 통해 제공됩니다. 세부 조건 및 신청 가능 여부는 공식 공고를 반드시 확인하세요.
+          본 정보는 공공데이터 API를 통해 제공됩니다. 세부 조건 및 신청 가능 여부는 공식 공고를 반드시 확인하세요.
         </span>
       </div>
     </>

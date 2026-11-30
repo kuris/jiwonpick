@@ -55,3 +55,8 @@ export async function fetchBizinfoPrograms(params: {
   // 기업마당 응답 구조에 따라 조정 필요
   return json.jsonArray || json.item || json.data || []
 }
+
+export async function fetchBizinfoProgramById(pblancId: string): Promise<BizinfoProgram | null> {
+  const programs = await fetchBizinfoPrograms({ page: 1, pageSize: 100 })
+  return programs.find((item) => item.pblancId === pblancId) || null
+}
