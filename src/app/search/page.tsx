@@ -14,10 +14,12 @@ import {
   CheckCircle2,
   Sparkles,
   Filter,
+  Calculator,
 } from 'lucide-react'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { BookmarkButton } from '@/components/BookmarkButton'
+import { IncomeCalculator } from '@/components/IncomeCalculator'
 import { recordSearchHistory } from '@/lib/user/preferences'
 
 interface SearchResult {
@@ -311,6 +313,7 @@ function SearchResults() {
   const [parsedQuery, setParsedQuery] = useState<ParsedQueryInfo | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [showIncomeCalc, setShowIncomeCalc] = useState(false)
 
   const currentSearchUrl = useMemo(() => {
     const qs = searchParams.toString()
@@ -544,7 +547,27 @@ function SearchResults() {
               </option>
             ))}
           </select>
+
+          <button
+            type="button"
+            onClick={() => setShowIncomeCalc((v) => !v)}
+            className="inline-flex items-center gap-1 min-h-[36px] px-3 py-1.5 rounded-full text-xs font-semibold border border-amber-200 bg-amber-50/70 text-amber-800 hover:bg-amber-100 transition-colors cursor-pointer"
+          >
+            <Calculator className="w-3.5 h-3.5" />
+            소득 계산기
+          </button>
         </div>
+
+        {showIncomeCalc && (
+          <div className="mb-6">
+            <IncomeCalculator
+              onApply={(level) => {
+                setIncomeLevel(level)
+                setShowIncomeCalc(false)
+              }}
+            />
+          </div>
+        )}
 
         {loading && (
           <div className="space-y-4">

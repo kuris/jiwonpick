@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Sparkles, ArrowRight } from 'lucide-react'
+import { Sparkles, ArrowRight, Calculator } from 'lucide-react'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
+import { IncomeCalculator } from '@/components/IncomeCalculator'
 import { fetchUserGgulData, saveRecommendProfile } from '@/lib/user/preferences'
 
 const ageGroups = ['청소년', '청년(19-34)', '중장년(35-64)', '노인(65+)']
@@ -27,6 +28,7 @@ const incomeOptions = [
 
 export default function RecommendPage() {
   const router = useRouter()
+  const [showCalc, setShowCalc] = useState(false)
   const [form, setForm] = useState({
     age: '',
     region: '',
@@ -187,7 +189,17 @@ export default function RecommendPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-slate-900 mb-3">소득 조건 (기준 중위소득)</label>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <label className="block text-sm font-bold text-slate-900">소득 조건 (기준 중위소득)</label>
+              <button
+                type="button"
+                onClick={() => setShowCalc((v) => !v)}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:underline cursor-pointer"
+              >
+                <Calculator className="w-3.5 h-3.5" />
+                {showCalc ? '계산기 닫기' : '내 소득 % 계산해보기'}
+              </button>
+            </div>
             <div className="flex flex-wrap gap-2">
               {incomeOptions.map((opt) => (
                 <button
@@ -204,6 +216,16 @@ export default function RecommendPage() {
                 </button>
               ))}
             </div>
+            {showCalc && (
+              <div className="mt-3">
+                <IncomeCalculator
+                  onApply={(level) => {
+                    setForm({ ...form, incomeLevel: level })
+                    setShowCalc(false)
+                  }}
+                />
+              </div>
+            )}
           </div>
 
           <button
