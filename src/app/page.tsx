@@ -120,7 +120,7 @@ export default function HomePage() {
             <Link href="/sources" className="hover:text-gray-700">공공데이터 출처</Link>
             <Link href="/disclaimer" className="hover:text-gray-700">면책 및 유의사항</Link>
           </div>
-          <p className="text-xs text-gray-400 mt-4">© {new Date().getFullYear()} 지원픽 (JiwonPick)</p>
+          <p className="text-xs text-gray-400 mt-4">© 2026 지원픽 (JiwonPick)</p>
         </div>
       </footer>
     </div>
