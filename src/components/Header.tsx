@@ -3,9 +3,10 @@
 import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { LogOut, Search, Sparkles, User as UserIcon } from 'lucide-react'
+import { LogOut, Search, ShieldCheck, Sparkles, User as UserIcon } from 'lucide-react'
 import type { User } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
+import { isAdminEmail } from '@/lib/auth/admin'
 
 interface HeaderProps {
   searchQuery?: string
@@ -55,6 +56,19 @@ function DesktopNavLinks({
       <div className="w-px h-4 bg-slate-200 mx-2" />
       {user ? (
         <div className="flex items-center gap-2">
+          {isAdminEmail(user.email) && (
+            <Link
+              href="/admin"
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors ${
+                activePath === '/admin' || activePath?.startsWith('/admin/')
+                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                  : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>관리자</span>
+            </Link>
+          )}
           <Link
             href="/mypage"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200/70 transition-colors text-xs font-semibold"

@@ -32,14 +32,45 @@ export interface SavedRecommendProfile {
   updatedAt: string
 }
 
+export interface CbtHistoryItem {
+  id: string
+  examId: string
+  certName: string
+  series: string
+  searchQuery: string
+  playUrl: string
+  score: number
+  correctCount: number
+  totalCount: number
+  passScore: number
+  isPass: boolean
+  solvedAt: string
+}
+
+export interface AlertSettings {
+  enabled: boolean
+  cbtRelated: boolean
+  deadlineSoon: boolean
+  updatedAt?: string
+}
+
 export interface UserGgulData {
   searchHistory: SearchHistoryItem[]
   bookmarks: BookmarkedProgram[]
   profile: SavedRecommendProfile | null
+  cbtHistory: CbtHistoryItem[]
+  alertSettings: AlertSettings
+}
+
+const DEFAULT_ALERT_SETTINGS: AlertSettings = {
+  enabled: true,
+  cbtRelated: true,
+  deadlineSoon: true,
 }
 
 const MAX_HISTORY = 15
 const MAX_BOOKMARKS = 30
+const MAX_CBT_HISTORY = 20
 
 /**
  * 현재 로그인한 사용자의 검색 이력, 관심 지원사업, 맞춤 조건을 불러옵니다.
@@ -56,11 +87,18 @@ export async function fetchUserGgulData(): Promise<{
   if (!user) {
     return {
       userId: null,
-      data: { searchHistory: [], bookmarks: [], profile: null },
+      data: {
+        searchHistory: [],
+        bookmarks: [],
+        profile: null,
+        cbtHistory: [],
+        alertSettings: DEFAULT_ALERT_SETTINGS,
+      },
     }
   }
 
   const meta = user.user_metadata || {}
+  const rawAlerts = meta.ggul_alert_settings as Partial<AlertSettings> | undefined
   return {
     userId: user.id,
     data: {
@@ -71,6 +109,15 @@ export async function fetchUserGgulData(): Promise<{
         ? (meta.ggul_bookmarks as BookmarkedProgram[])
         : [],
       profile: (meta.ggul_profile as SavedRecommendProfile) || null,
+      cbtHistory: Array.isArray(meta.ggul_cbt_history)
+        ? (meta.ggul_cbt_history as CbtHistoryItem[])
+        : [],
+      alertSettings: {
+        enabled: rawAlerts?.enabled ?? true,
+        cbtRelated: rawAlerts?.cbtRelated ?? true,
+        deadlineSoon: rawAlerts?.deadlineSoon ?? true,
+        updatedAt: rawAlerts?.updatedAt,
+      },
     },
   }
 }
@@ -178,4 +225,82 @@ export async function saveRecommendProfile(
       },
     },
   })
+}
+
+/**
+ * 로그인 사용자의 CBT 응시 이력을 저장합니다. (최대 20건)
+ */
+export async function recordCbtAttempt(
+  item: Omit<CbtHistoryItem, 'id' | 'solvedAt'>
+): Promise<boolean> {
+  const supabase = createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return false
+
+  const current: CbtHistoryItem[] = Array.isArray(user.user_metadata?.ggul_cbt_history)
+    ? user.user_metadata.ggul_cbt_history
+    : []
+
+  const entry: CbtHistoryItem = {
+    ...item,
+    id: `${item.examId}_${Date.now()}`,
+    solvedAt: new Date().toISOString(),
+  }
+
+  const next = [entry, ...current].slice(0, MAX_CBT_HISTORY)
+  await supabase.auth.updateUser({
+    data: { ggul_cbt_history: next },
+  })
+  return true
+}
+
+export async function removeCbtAttempt(id: string): Promise<CbtHistoryItem[]> {
+  const supabase = createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return []
+
+  const current: CbtHistoryItem[] = Array.isArray(user.user_metadata?.ggul_cbt_history)
+    ? user.user_metadata.ggul_cbt_history
+    : []
+
+  const next = current.filter((c) => c.id !== id)
+  await supabase.auth.updateUser({
+    data: { ggul_cbt_history: next },
+  })
+  return next
+}
+
+export async function clearCbtHistory(): Promise<void> {
+  const supabase = createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return
+
+  await supabase.auth.updateUser({
+    data: { ggul_cbt_history: [] },
+  })
+}
+
+export async function saveAlertSettings(
+  settings: Omit<AlertSettings, 'updatedAt'>
+): Promise<AlertSettings> {
+  const next: AlertSettings = {
+    ...settings,
+    updatedAt: new Date().toISOString(),
+  }
+  const supabase = createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return next
+
+  await supabase.auth.updateUser({
+    data: { ggul_alert_settings: next },
+  })
+  return next
 }

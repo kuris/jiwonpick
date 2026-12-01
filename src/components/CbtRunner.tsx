@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
   ArrowLeft,
@@ -12,11 +12,14 @@ import {
   XCircle,
 } from 'lucide-react'
 import type { CbtExamSet } from '@/lib/cbt/questions'
+import { recordCbtAttempt } from '@/lib/user/preferences'
 
 export function CbtRunner({ exam }: { exam: CbtExamSet }) {
   const [answers, setAnswers] = useState<Record<string, number>>({})
   const [submitted, setSubmitted] = useState(false)
+  const [savedToMypage, setSavedToMypage] = useState(false)
   const [secondsLeft, setSecondsLeft] = useState(exam.timeLimitMinutes * 60)
+  const recordedRef = useRef(false)
 
   useEffect(() => {
     if (submitted) return
@@ -41,10 +44,36 @@ export function CbtRunner({ exam }: { exam: CbtExamSet }) {
   const score = Math.round((correctCount / total) * 100)
   const isPass = score >= exam.passScore
 
+  useEffect(() => {
+    if (!submitted || recordedRef.current) return
+    recordedRef.current = true
+    const playUrl =
+      exam.id.startsWith('bank_') || exam.id.startsWith('gen_')
+        ? `/certifications/cbt/play?cert=${encodeURIComponent(exam.certName)}`
+        : `/certifications/cbt/${exam.id}`
+
+    recordCbtAttempt({
+      examId: exam.id,
+      certName: exam.certName,
+      series: exam.series,
+      searchQuery: exam.searchQuery,
+      playUrl,
+      score,
+      correctCount,
+      totalCount: total,
+      passScore: exam.passScore,
+      isPass,
+    }).then((saved) => {
+      if (saved) setSavedToMypage(true)
+    })
+  }, [submitted, exam, score, correctCount, total, isPass])
+
   const mm = String(Math.floor(secondsLeft / 60)).padStart(2, '0')
   const ss = String(secondsLeft % 60).padStart(2, '0')
 
   const handleReset = () => {
+    recordedRef.current = false
+    setSavedToMypage(false)
     setAnswers({})
     setSubmitted(false)
     setSecondsLeft(exam.timeLimitMinutes * 60)
@@ -134,6 +163,14 @@ export function CbtRunner({ exam }: { exam: CbtExamSet }) {
             >
               <Wallet className="w-3.5 h-3.5" /> 응시료 지원사업 찾기
             </Link>
+            {savedToMypage && (
+              <Link
+                href="/mypage"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600/10 border border-emerald-200 text-emerald-700 text-xs font-semibold hover:bg-emerald-600/15 transition-colors"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" /> 마이페이지에 응시 기록 저장됨
+              </Link>
+            )}
           </div>
         </div>
       )}

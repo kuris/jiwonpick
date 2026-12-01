@@ -10,6 +10,7 @@ import {
   LogOut,
   MapPin,
   Search,
+  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Trash2,
@@ -19,16 +20,23 @@ import type { User } from '@supabase/supabase-js'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { createClient } from '@/lib/supabase/client'
+import { isAdminEmail } from '@/lib/auth/admin'
 import {
+  clearCbtHistory,
   clearSearchHistory,
   fetchUserGgulData,
+  removeCbtAttempt,
   removeSearchHistoryItem,
+  saveAlertSettings,
   saveRecommendProfile,
   toggleBookmarkProgram,
+  type AlertSettings,
   type BookmarkedProgram,
+  type CbtHistoryItem,
   type SavedRecommendProfile,
   type SearchHistoryItem,
 } from '@/lib/user/preferences'
+import { CbtAndAlertsSection } from '@/components/mypage/CbtAndAlertsSection'
 
 const AGE_GROUPS = ['청소년', '청년(19-34)', '중장년(35-64)', '노인(65+)']
 const REGIONS = [
@@ -117,6 +125,12 @@ export default function MyPage() {
   const [history, setHistory] = useState<SearchHistoryItem[]>([])
   const [bookmarks, setBookmarks] = useState<BookmarkedProgram[]>([])
   const [profile, setProfile] = useState<SavedRecommendProfile | null>(null)
+  const [cbtHistory, setCbtHistory] = useState<CbtHistoryItem[]>([])
+  const [alertSettings, setAlertSettings] = useState<AlertSettings>({
+    enabled: true,
+    cbtRelated: true,
+    deadlineSoon: true,
+  })
 
   const [editingProfile, setEditingProfile] = useState(false)
   const [savingProfile, setSavingProfile] = useState(false)
@@ -167,6 +181,8 @@ export default function MyPage() {
         const res = await fetchUserGgulData()
         setHistory(res.data.searchHistory)
         setBookmarks(res.data.bookmarks)
+        setCbtHistory(res.data.cbtHistory)
+        setAlertSettings(res.data.alertSettings)
         const saved = res.data.profile
         setProfile(saved)
         if (saved) {
@@ -219,6 +235,27 @@ export default function MyPage() {
   const handleRemoveBookmark = async (item: BookmarkedProgram) => {
     const res = await toggleBookmarkProgram(item)
     setBookmarks(res.bookmarks)
+  }
+
+  const handleRemoveCbt = async (id: string) => {
+    const next = await removeCbtAttempt(id)
+    setCbtHistory(next)
+  }
+
+  const handleClearCbt = async () => {
+    await clearCbtHistory()
+    setCbtHistory([])
+  }
+
+  const handleToggleAlertSetting = async (key: 'enabled' | 'cbtRelated' | 'deadlineSoon') => {
+    const nextInput = {
+      enabled: key === 'enabled' ? !alertSettings.enabled : alertSettings.enabled,
+      cbtRelated: key === 'cbtRelated' ? !alertSettings.cbtRelated : alertSettings.cbtRelated,
+      deadlineSoon: key === 'deadlineSoon' ? !alertSettings.deadlineSoon : alertSettings.deadlineSoon,
+    }
+    setAlertSettings(nextInput)
+    const saved = await saveAlertSettings(nextInput)
+    setAlertSettings(saved)
   }
 
   const handleLogout = async () => {
@@ -288,14 +325,25 @@ export default function MyPage() {
                   )}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
-              >
-                <LogOut className="w-4 h-4" />
-                로그아웃
-              </button>
+              <div className="flex items-center gap-2 flex-wrap">
+                {isAdminEmail(user.email) && (
+                  <Link
+                    href="/admin"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm font-semibold text-indigo-700 hover:bg-indigo-100 transition-colors"
+                  >
+                    <ShieldCheck className="w-4 h-4" />
+                    관리자 대시보드
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4" />
+                  로그아웃
+                </button>
+              </div>
             </section>
 
             {/* 나만의 혜택 모아보기 */}
@@ -616,6 +664,16 @@ export default function MyPage() {
                 </div>
               )}
             </section>
+
+            {/* 관련 공고 알림 & 내가 푼 CBT */}
+            <CbtAndAlertsSection
+              cbtHistory={cbtHistory}
+              alertSettings={alertSettings}
+              profile={profile}
+              onRemoveCbt={handleRemoveCbt}
+              onClearCbt={handleClearCbt}
+              onToggleAlertSetting={handleToggleAlertSetting}
+            />
 
             {/* 관심 지원사업 */}
             <section className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs">
