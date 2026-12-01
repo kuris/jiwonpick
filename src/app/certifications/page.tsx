@@ -1,47 +1,13 @@
+import { Suspense } from 'react'
 import Link from 'next/link'
-import { Award, ArrowRight, Search, Calendar, BookOpen, Wallet, Flame, MonitorCheck } from 'lucide-react'
+import { Award, ArrowRight, Search, Calendar, BookOpen, Wallet, MonitorCheck } from 'lucide-react'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { CertificationsBrowser } from '@/components/CertificationsBrowser'
-
-const TRENDING_CERTS = [
-  {
-    query: 'ADsP',
-    name: 'ADsP (데이터분석 준전문가)',
-    tag: 'AI·데이터 취업 필수',
-    desc: '비전공자도 단기 취득 가능한 데이터·AI 입문 1순위 국가공인 자격',
-  },
-  {
-    query: 'SQLD',
-    name: 'SQLD (SQL 개발자)',
-    tag: 'IT·기획 직무 인기',
-    desc: '개발·마케팅·PM 직군에서 우대하는 데이터베이스 실무 자격',
-  },
-  {
-    query: '산업안전기사',
-    name: '산업안전기사',
-    tag: '법정 선임 수요 급증',
-    desc: '중대재해처벌법 이후 제조·건설 현장 채용 우대 대표 자격증',
-  },
-  {
-    query: '지게차운전기능사',
-    name: '지게차운전기능사',
-    tag: '중장년 재취업 TOP',
-    desc: '물류센터·현장 취업 수요가 높고 내일배움카드 국비훈련이 풍부',
-  },
-  {
-    query: '요양보호사',
-    name: '요양보호사',
-    tag: '고령화 유망 직종',
-    desc: '국비지원 교육기관이 많고 연령 제한 없이 안정적인 취업 가능',
-  },
-  {
-    query: '드론자격증',
-    name: '드론 조종자 (초경량비행장치)',
-    tag: '스마트·모빌리티',
-    desc: '방제·측량·영상촬영 등 공공·민간 분야 활용도가 빠르게 확대 중',
-  },
-]
+import {
+  TrendingCertificationsSection,
+  TrendingCertificationsSkeleton,
+} from '@/components/TrendingCertificationsSection'
 
 const QUICK_SCENARIOS = [
   { query: '정보처리기사', label: '정보처리기사 일정·지원', desc: 'IT 대표 국가기술자격 시험 일정 및 국비훈련 조회' },
@@ -124,35 +90,9 @@ export default function CertificationsPage() {
           </Link>
         </div>
 
-        <section className="mb-10">
-          <div className="flex items-center gap-2 mb-4">
-            <Flame className="w-5 h-5 text-rose-500" />
-            <h2 className="text-lg font-bold text-slate-900">요즘 뜨는 인기·유망 자격증</h2>
-            <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[11px] font-bold">
-              HOT
-            </span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {TRENDING_CERTS.map((item) => (
-              <Link
-                key={item.query}
-                href={`/search?q=${encodeURIComponent(item.query)}`}
-                className="group bg-white rounded-2xl p-4 border border-rose-200/70 shadow-xs hover:border-rose-400 hover:shadow-md transition-all"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[11px] font-semibold">
-                    {item.tag}
-                  </span>
-                  <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-rose-500 group-hover:translate-x-0.5 transition-all" />
-                </div>
-                <div className="font-bold text-sm text-slate-900 group-hover:text-rose-600 mb-1">
-                  {item.name}
-                </div>
-                <p className="text-xs text-slate-500 leading-relaxed">{item.desc}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
+        <Suspense fallback={<TrendingCertificationsSkeleton />}>
+          <TrendingCertificationsSection />
+        </Suspense>
 
         <section className="mb-10 space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
