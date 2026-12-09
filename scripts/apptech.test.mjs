@@ -58,11 +58,19 @@ test('bulk is restricted to open, eligible, unfinished items; stop on first popu
   const done = recordCompletion(missions[0],{},data.date)
   const ready = bulkMissions(missions,'today','18:00',true,done,data.date)
   assert.equal(ready.length,27)
-  let called=0
-  const tab = {opener:{}, location:{replace:(url)=>assert.equal(url,ready[0].url)}, close:()=>assert.fail('Unexpected close')}
-  const result = openBatch(ready.slice(0,4),()=>called++===0?tab:null)
+  assert.equal(bulkMissions(missions,'today','18:00',true,done,data.date,false,false).length,28)
+  const calls = []
+  const tab = {opener:{}}
+  const result = openBatch(ready.slice(0,4),url=>{
+    calls.push(url)
+    return calls.length===1 ? tab : null
+  })
   assert.deepEqual(result,{launched:[ready[0].id],remaining:3})
   assert.equal(tab.opener,null)
-  assert.equal(called,2)
+  assert.deepEqual(calls,ready.slice(0,2).map(m=>m.url))
   assert.deepEqual(Object.keys(done),[missions[0].id])
+  assert.deepEqual(openBatch(ready,()=>null),{launched:[],remaining:27})
+  const allUrls=[]
+  assert.deepEqual(openBatch(ready,url=>{allUrls.push(url); return {opener:{}}}),{launched:ready.map(m=>m.id),remaining:0})
+  assert.deepEqual(allUrls,ready.map(m=>m.url))
 })
