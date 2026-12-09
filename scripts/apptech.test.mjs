@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { bulkMissions, completionCount, isDate, kstNow, missionWindow, openBatch, parseCatalog, readCompletion, recordCompletion, snapshotStatus, summarize} from '../src/lib/apptech/model.ts'
+
+const fresh = () => JSON.parse(readFileSync(new URL('../src/lib/apptech/catalog.json', import.meta.url), 'utf-8'))
+const data = parseCatalog(fresh())
+const {missions} = data
+const [daily, weekly, monthly] = [missions.find(m => m.group === 'day'), missions.find(m => m.cycle === 'weekly'), missions.find(m => m.cycle === 'monthly')]
+test('verified seed includes both sources, exact counts, variance and exact pension query', () => {
+  assert.equal(data.sources.length,2)
+  assert.deepEqual(summarize(data),{byGroup:{base:255,times:35,day:51,repeat:30,unpriced:0},upper:371,lower:369,links:41,events:22})
+  assert.equal(missions.filter(m => m.alternateFor).length,2)
+  assert.equal(weekly.url,'https://point.pay.naver.com/mission-detail?dataType=module&rank=7&pageKey=pensionmission&rankType=RANDOM_DAILY&sortCompletedAdToLast=false&mssCode=pensionmission')
+})
+test('validator rejects duplicate id/event/url, unsafe domain and alternates that do not map to a real distinct item', () => {
+  const duplicate = fresh(); duplicate.missions[1].id = duplicate.missions[0].id
+  assert.throws(()=>parseCatalog(duplicate), /duplicate/)
+  const event = fresh(); event.missions[1].eventId = event.missions[0].eventId; event.missions[1].url = event.missions[0].url+'&foo=1'
+  assert.throws(()=>parseCatalog(event), /eventId/)
+  const url = fresh(); url.missions[0].url = weekly.url.split('?')[0]+'?'+weekly.url.split('?')[1].split('&').reverse().join('&'); delete url.missions[0].eventId
+  assert.throws(()=>parseCatalog(url), /Duplicate link/)
+  const unsafe = fresh(); unsafe.missions[0].url = 'https://campaign2.naver.com.evil.test/npay/v2/click-point/'
+  assert.throws(()=>parseCatalog(unsafe),/allowlist/)
+  const other = fresh(); other.missions.at(-1).alternateFor = 'absent'
+  assert.throws(()=>parseCatalog(other),/Unknown alternate/)
+})
+test('KST date boundary and timed start/end prevent early or stale visits', () => {
+  assert.equal(isDate('2026-02-30'),false)
+  assert.deepEqual(kstNow(new Date('2026-12-09T14:59:00Z')),{date:'2026-12-09',time:'23:59'})
+  assert.deepEqual(kstNow(new Date('2026-12-09T15:00:00Z')),{date:'2026-12-10',time:'00:00'})
+  assert.equal(snapshotStatus(data.date,'2026-12-09'),'upcoming')
+  assert.equal(snapshotStatus(data.date,'2026-12-11'),'stale')
+  const scheduled = {...missions.find(m=>m.group==='times'), expiresAt:'12:00'}
+  assert.equal(missionWindow(scheduled,'today','07:59'),'upcoming')
+  assert.equal(missionWindow(scheduled,'today','08:00'),'open')
+  assert.equal(missionWindow(scheduled,'today','12:00'),'stale')
+  assert.equal(missionWindow(scheduled,'stale','09:00'),'stale')
+})
+test('daily, rolling seven-day, and monthly five-count tracking (including KST month boundary)', () => {
+  let records = recordCompletion(daily,{},'2026-12-10')
+  assert.equal(completionCount(daily,records,'2026-12-10'),1)
+  assert.equal(completionCount(daily,records,'2026-12-11'),0)
+  records = recordCompletion(weekly,records,'2026-12-10')
+  assert.equal(completionCount(weekly,records,'2026-12-16'),1)
+  assert.equal(completionCount(weekly,records,'2026-12-17'),0)
+  for(let i=0;i<10;i++) records = recordCompletion(monthly,records,'2026-12-10')
+  assert.equal(records[monthly.id].length,5)
+  assert.equal(completionCount(monthly,records,'2026-12-31'),5)
+  assert.equal(completionCount(monthly,records,'2027-01-01'),0)
+  assert.deepEqual(readCompletion('{"example":["2026-12-21","2026-12-01","bogus"],"__proto__":["2026-12-01"]}','2026-12-15'),{example:['2026-12-01']})
+})
+test('bulk is restricted to open, eligible, unfinished items; stop on first popup failure without claiming completion', () => {
+  assert.equal(bulkMissions(missions,'upcoming','18:00',true,{},'2026-12-09').length,0)
+  assert.equal(bulkMissions(missions,'stale','18:00',true,{},'2026-12-11').length,0)
+  assert.equal(bulkMissions(missions,'today','07:59',false,{},data.date).length,24)
+  assert.equal(bulkMissions(missions,'today','18:00',false,{},data.date).length,27)
+  const done = recordCompletion(missions[0],{},data.date)
+  const ready = bulkMissions(missions,'today','18:00',true,done,data.date)
+  assert.equal(ready.length,27)
+  let called=0
+  const tab = {opener:{}, location:{replace:(url)=>assert.equal(url,ready[0].url)}, close:()=>assert.fail('Unexpected close')}
+  const result = openBatch(ready.slice(0,4),()=>called++===0?tab:null)
+  assert.deepEqual(result,{launched:[ready[0].id],remaining:3})
+  assert.equal(tab.opener,null)
+  assert.equal(called,2)
+  assert.deepEqual(Object.keys(done),[missions[0].id])
+})
