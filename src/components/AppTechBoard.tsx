@@ -112,18 +112,22 @@ function AppTechDailyBoard({catalog}: {catalog: Catalog}) {
     const matched = normalize(m.title+' '+groups[m.group]).includes(normalize(query))
     return (filter==='all' || filter===m.group) && matched && (!hideDone || completionCount(m,progress,date) < capacity(m))
   }),[catalog,filter,query,hideDone,progress,date])
-  const eligible = bulkMissions(matches,status,time,mobile,progress,date,includeConditional).filter(m => !opened.includes(m.id))
+  const allEligible = bulkMissions(matches,status,time,mobile,progress,date,includeConditional,false).filter(m => !opened.includes(m.id))
+  const unfinishedEligible = bulkMissions(matches,status,time,mobile,progress,date,includeConditional).filter(m => !opened.includes(m.id))
   const completed = catalog.missions.filter(m => !m.alternateFor && completionCount(m,progress,date) >= capacity(m)).length
-  // Empty state and test browser retain explicit clicks; never launch as a side effect of visiting.
-  function launch() {
+  // This stays synchronous inside the user's click. Never launch links during rendering, loading, or checking rewards.
+  function launch(skipCompleted: boolean) {
     const current = kstNow()
-    const available = bulkMissions(matches,snapshotStatus(catalog.date,current.date),current.time,mobile,progress,current.date,includeConditional).filter(m => !opened.includes(m.id))
-    const next = available.slice(0,10)
-    if (!next.length) return
-    const result = openBatch(next,()=>window.open('','_blank'))
+    const available = bulkMissions(matches,snapshotStatus(catalog.date,current.date),current.time,mobile,progress,current.date,includeConditional,skipCompleted).filter(m => !opened.includes(m.id))
+    if (!available.length) return
+    const result = openBatch(available,url=>window.open(url,'_blank'))
     setOpened(previous=>[...previous,...result.launched])
-    const left = available.length - result.launched.length
-    setNotice(result.remaining ? `${result.launched.length}개 열었어요. 브라우저가 나머지 탭을 차단했어요. 팝업을 허용하고 다시 누르거나 아래에서 하나씩 열어 주세요.` : `${result.launched.length}개 열었어요.${left ? ` 남은 ${left}개는 다음 묶음으로 열 수 있어요.` : ''} 열린 페이지에서 적립 여부를 직접 확인해 주세요.`)
+    if (result.remaining) {
+      const first = result.launched.length ? `${result.launched.length}개를 열었고, ${result.remaining}개는 브라우저에서 막혔어요.` : '브라우저가 새 탭을 열지 못하게 했어요.'
+      setNotice(first+' 팝업은 사이트마다 허용이 달라요. ggul.chatgpts.kr만 허용한 뒤 다시 누르면 남은 링크부터 열려요. 허용하지 않으려면 아래에서 개별로 열 수 있어요.')
+    } else {
+      setNotice(`${result.launched.length}개 링크를 열었어요. 새 탭에서 적립 가능 여부를 직접 확인하세요.`)
+    }
   }
   function save(m: Mission, undo = false) {
     const now = kstNow()
@@ -150,10 +154,17 @@ function AppTechDailyBoard({catalog}: {catalog: Catalog}) {
     </section>
     <section id="bulk" aria-labelledby="bulk-title" className="mt-5 scroll-mt-24 rounded-2xl border border-indigo-100 bg-white p-4 sm:p-5">
       <h2 id="bulk-title" className="flex items-center gap-2 text-lg font-bold"><MousePointer2 size={18} className="text-indigo-700" aria-hidden="true"/> 링크 한꺼번에 열기</h2>
-      <p className="mt-1 text-sm leading-relaxed text-slate-600">지금 열 수 있는 미션을 현재 필터 기준으로 최대 10개씩 새 탭에 열어요. 대체 경로는 제외하고, 열린 탭에서 실제 적립 여부는 직접 확인해야 해요.</p>
+      <p className="mt-1 text-sm leading-relaxed text-slate-600">지금 열 수 있는 미션만 현재 필터 기준으로 한 번에 새 탭에 열어요. 오픈 전·종료·대체 링크는 건너뛰고, 실제 적립 여부는 새 탭에서 직접 확인해 주세요.</p>
       <label className="mt-2 flex min-h-10 items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={includeConditional} onChange={e=>setIncludeConditional(e.target.checked)}/> 계정별·반복·랜덤 미션도 포함 (조건은 직접 확인)</label>
-      <button type="button" onClick={launch} disabled={!eligible.length} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-indigo-700 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600">선택한 목록 열기 ({eligible.length}개 남음)<ExternalLink size={15} aria-hidden="true"/></button>
-      <p role="status" className="mt-2 text-sm leading-relaxed text-slate-700">{notice || '여러 탭 열기가 차단될 수 있어요. 그럴 때는 항목별 링크를 사용하세요.'}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" onClick={()=>launch(false)} disabled={!allEligible.length} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-indigo-700 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600">모든 적립 링크 열기 ({allEligible.length}개)<ExternalLink size={15} aria-hidden="true"/></button>
+        <button type="button" onClick={()=>launch(true)} disabled={!unfinishedEligible.length} className="min-h-11 rounded-xl border border-indigo-200 bg-white px-4 py-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500">미완료 링크만 열기 ({unfinishedEligible.length}개)</button>
+      </div>
+      <p role="status" className="mt-2 text-sm leading-relaxed text-slate-700">{notice || '탭이 막히면 이 사이트의 팝업 허용 여부를 확인해 주세요. 새 탭을 닫아도 완료 기록은 바뀌지 않아요.'}</p>
+      <details className="mt-2 text-sm text-slate-600">
+        <summary className="cursor-pointer font-semibold text-indigo-800">맥에서 팝업이 막힐 때</summary>
+        <p className="mt-1 leading-relaxed">Chrome: 주소창 오른쪽의 팝업 차단 표시에서 꿀정보만 허용. Safari: 설정 → 웹사이트 → 팝업 윈도우 → ggul.chatgpts.kr만 허용. 모바일 브라우저에서는 항목별 링크를 쓰는 편이 확실해요.</p>
+      </details>
     </section>
     <section className="mt-6" aria-labelledby="mission-list-title">
       <div className="flex flex-wrap items-center justify-between gap-3">

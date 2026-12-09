@@ -160,25 +160,22 @@ export function readCompletion(raw: string | null, today: string): Completion {
 }
 // Browser/device presentation can restrict this list further. Bulk is an explicit click-only shortcut.
 export function deviceAllowed(m: Mission, mobile: boolean) { return m.platform === 'mobile' ? mobile : m.platform === 'desktop' ? !mobile : true }
-export function bulkMissions(items: Mission[], status: SnapshotStatus, time: string, mobile: boolean, completion: Completion, today: string, includeConditional = false) {
+export function bulkMissions(items: Mission[], status: SnapshotStatus, time: string, mobile: boolean, completion: Completion, today: string, includeConditional = false, skipCompleted = true) {
   return items.filter(m => !m.alternateFor && (includeConditional || ['base','times'].includes(m.group)) &&
-    deviceAllowed(m,mobile) && missionWindow(m,status,time) === 'open' && completionCount(m,completion,today) < capacity(m))
+    deviceAllowed(m,mobile) && missionWindow(m,status,time) === 'open' && (!skipCompleted || completionCount(m,completion,today) < capacity(m)))
 }
-// Open a blank context first so popup failure can be detected; clear opener before loading an external URL.
-export function openBatch(items: Mission[], open: () => { opener: unknown; location: { replace: (url: string) => void }; close: () => void } | null) {
+// Run in the explicit click stack; open each exact URL directly, not a blank tab plus a second navigation.
+export function openBatch(items: Mission[], open: (url: string) => { opener: unknown } | null) {
   const launched: string[] = []
   for (const item of items) {
     let tab
     try {
-      tab = open()
-      if (!tab) break
-      tab.opener = null
-      tab.location.replace(item.url)
-      launched.push(item.id)
-    } catch {
-      try { tab?.close() } catch {}
-      break
-    }
+      tab = open(item.url)
+    } catch { break }
+    if (!tab) break
+    // A browser may sever the handle immediately. Do not undo a successful request if it does.
+    try { tab.opener = null } catch { /* opener already inaccessible */ }
+    launched.push(item.id)
   }
   return { launched, remaining: items.length - launched.length }
 }
