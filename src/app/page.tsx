@@ -22,6 +22,8 @@ import { LatestPrograms, LatestProgramsSkeleton } from '@/components/LatestProgr
 import { FloatingIcons } from '@/components/FloatingIcons'
 import { HomeKeywordChips } from '@/components/HomeKeywordChips'
 import { SituationFeedWidget } from '@/components/SituationFeedWidget'
+import { AppTechSummary } from '@/components/AppTechBoard'
+import { catalog as appTechCatalog } from '@/lib/apptech/catalog'
 
 const categories = [
   { name: '청년', hint: '월세·취업', icon: Users, color: 'bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white' },
@@ -101,6 +103,8 @@ export default function HomePage() {
             <SituationFeedWidget />
           </div>
         </section>
+
+        <AppTechSummary catalog={appTechCatalog} />
 
         {/* Bento Quick Actions */}
         <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-14">
