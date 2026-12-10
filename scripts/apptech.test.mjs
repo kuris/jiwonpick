@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { bulkMissions, completionCount, isDate, kstNow, missionWindow, openBatch, parseCatalog, readCompletion, recordCompletion, snapshotStatus, summarize} from '../src/lib/apptech/model.ts'
 
-const fresh = () => JSON.parse(readFileSync(new URL('../src/lib/apptech/catalog.json', import.meta.url), 'utf-8'))
+const fresh = () => JSON.parse(readFileSync(new URL('./fixtures/apptech-2026-12-10.json', import.meta.url), 'utf-8'))
 const data = parseCatalog(fresh())
 const {missions} = data
 const [daily, weekly, monthly] = [missions.find(m => m.group === 'day'), missions.find(m => m.cycle === 'weekly'), missions.find(m => m.cycle === 'monthly')]
