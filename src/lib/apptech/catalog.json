@@ -1,159 +1,119 @@
 {
   "version": 1,
-  "date": "2026-12-11",
   "timezone": "Asia/Seoul",
+  "date": "2026-12-12",
   "sources": [
     {
       "name": "이토랜드 핫딜",
-      "url": "https://etoland.co.kr/b/hotdeal/article/9650135"
+      "url": "https://etoland.co.kr/b/hotdeal/article/9652567"
     },
     {
       "name": "다모앙 알뜰구매",
-      "url": "https://damoang.net/economy/84197"
+      "url": "https://damoang.net/economy/84245"
     }
   ],
+  "updatedAt": "2026-12-11T22:04:26Z",
   "missions": [
     {
-      "id": "npay-20261211-base-01",
-      "title": "삼성화재",
-      "url": "https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026121104_2612_1218",
+      "id": "npay-20261212-base-01",
+      "title": "KB손해보험",
+      "eventId": "cr_2026121201_2612_03_1053",
+      "url": "https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026121201_2612_03_1053",
       "group": "base",
       "category": "daily-click",
       "pointsMax": 15,
-      "note": "참여 화면에 적립 버튼이 열려 있는 경우에만 받을 수 있어요.",
-      "sourceRefs": [
-        0,
-        1
-      ],
-      "eventId": "cr_2026121104_2612_1218"
-    },
-    {
-      "id": "npay-20261211-base-02",
-      "title": "벤츠",
-      "url": "https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_car_261211_1809",
-      "group": "base",
-      "category": "daily-click",
-      "pointsMax": 10,
-      "note": "참여 화면에 적립 버튼이 열려 있는 경우에만 받을 수 있어요.",
-      "sourceRefs": [
-        0,
-        1
-      ],
-      "eventId": "cr_car_261211_1809"
-    },
-    {
-      "id": "npay-20261211-base-03",
-      "title": "네이버 캘린더 ①",
-      "url": "https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_pointdraw_261211_1513",
-      "group": "base",
-      "category": "daily-click",
-      "pointsMax": 10,
-      "note": "참여 화면에 적립 버튼이 열려 있는 경우에만 받을 수 있어요.",
-      "sourceRefs": [
-        0,
-        1
-      ],
-      "eventId": "cr_pointdraw_261211_1513"
-    },
-    {
-      "id": "npay-20261211-base-04",
-      "title": "네이버 캘린더 ②",
-      "url": "https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_pointdraw_261211_1777",
-      "group": "base",
-      "category": "daily-click",
-      "pointsMax": 10,
-      "note": "참여 화면에 적립 버튼이 열려 있는 경우에만 받을 수 있어요.",
-      "sourceRefs": [
-        0,
-        1
-      ],
-      "eventId": "cr_pointdraw_261211_1777"
-    },
-    {
-      "id": "npay-20261211-base-05",
-      "title": "Npay 혜택",
-      "url": "https://campaign2.naver.com/npay/v2/click-point/?eventId=pointdraw_benefit_261211",
-      "group": "base",
-      "category": "daily-click",
-      "pointsMax": 1,
-      "note": "참여 화면에 적립 버튼이 열려 있는 경우에만 받을 수 있어요.",
-      "sourceRefs": [
-        0,
-        1
-      ],
-      "eventId": "pointdraw_benefit_261211"
-    },
-    {
-      "id": "npay-20261211-base-06",
-      "title": "Npay 머니카드",
-      "url": "https://campaign2.naver.com/npay/v2/click-point/?eventId=pointdraw_moneycard_261211",
-      "group": "base",
-      "category": "daily-click",
-      "pointsMax": 1,
-      "note": "참여 화면에 적립 버튼이 열려 있는 경우에만 받을 수 있어요.",
-      "sourceRefs": [
-        0,
-        1
-      ],
-      "eventId": "pointdraw_moneycard_261211"
-    },
-    {
-      "id": "npay-20261211-base-07",
-      "title": "Npay 주택담보대출",
-      "url": "https://campaign2.naver.com/npay/v2/click-point/?eventId=pointdraw_loan_house_261211",
-      "group": "base",
-      "category": "daily-click",
-      "pointsMax": 1,
-      "note": "참여 화면에 적립 버튼이 열려 있는 경우에만 받을 수 있어요.",
-      "sourceRefs": [
-        0,
-        1
-      ],
-      "eventId": "pointdraw_loan_house_261211"
-    },
-    {
-      "id": "npay-20261211-base-08",
-      "title": "HIGHEND 홀리데이",
-      "url": "https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026121001_2612_1543",
-      "group": "base",
-      "category": "earlier-event",
-      "pointsMax": 15,
-      "note": "이전에 공개된 이벤트예요. 이미 받았거나 종료된 경우 다시 받을 수 없어요.",
-      "sourceRefs": [
-        0,
-        1
-      ],
-      "eventId": "cr_2026121001_2612_1543"
-    },
-    {
-      "id": "npay-20261211-base-09",
-      "title": "선플을 응원해",
-      "url": "https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120110_2612_1211",
-      "group": "base",
-      "category": "earlier-event",
-      "pointsMax": 5,
-      "note": "이전에 공개된 이벤트예요. 이미 받았거나 종료된 경우 다시 받을 수 없어요.",
-      "sourceRefs": [
-        0,
-        1
-      ],
-      "eventId": "cr_2026120110_2612_1211"
-    },
-    {
-      "id": "npay-20261211-base-10",
-      "title": "뉴트리코어",
-      "url": "https://ofw.adison.co/u/naverpay/ads/1291002",
-      "group": "base",
-      "category": "additional-ad",
-      "pointsMax": 1,
-      "note": "참여 화면에 적립 버튼이 열려 있는 경우에만 받을 수 있어요.",
+      "note": "적립 가능 여부는 로그인 후 미션 화면에서 확인하세요. 구매·카드 발급 혜택은 합산하지 않았어요.",
       "sourceRefs": [
         0,
         1
       ]
     },
     {
-      "id": "npay-20261211-times-01",
+      "id": "npay-20261212-base-02",
+      "title": "아우디",
+      "eventId": "cr_car_261212_1650",
+      "url": "https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_car_261212_1650",
+      "group": "base",
+      "category": "daily-click",
+      "pointsMax": 10,
+      "note": "적립 가능 여부는 로그인 후 미션 화면에서 확인하세요. 구매·카드 발급 혜택은 합산하지 않았어요.",
+      "sourceRefs": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "npay-20261212-base-03",
+      "title": "Npay 우리체크카드 ①",
+      "eventId": "cr_pointdraw_261212_1043",
+      "url": "https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_pointdraw_261212_1043",
+      "group": "base",
+      "category": "daily-click",
+      "pointsMax": 10,
+      "note": "적립 가능 여부는 로그인 후 미션 화면에서 확인하세요. 구매·카드 발급 혜택은 합산하지 않았어요.",
+      "sourceRefs": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "npay-20261212-base-04",
+      "title": "Npay 우리체크카드 ②",
+      "eventId": "cr_pointdraw_261212_1077",
+      "url": "https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_pointdraw_261212_1077",
+      "group": "base",
+      "category": "daily-click",
+      "pointsMax": 10,
+      "note": "적립 가능 여부는 로그인 후 미션 화면에서 확인하세요. 구매·카드 발급 혜택은 합산하지 않았어요.",
+      "sourceRefs": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "npay-20261212-base-05",
+      "title": "Npay 혜택",
+      "eventId": "pointdraw_benefit_261212",
+      "url": "https://campaign2.naver.com/npay/v2/click-point/?eventId=pointdraw_benefit_261212",
+      "group": "base",
+      "category": "daily-click",
+      "pointsMax": 1,
+      "note": "적립 가능 여부는 로그인 후 미션 화면에서 확인하세요. 구매·카드 발급 혜택은 합산하지 않았어요.",
+      "sourceRefs": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "npay-20261212-base-06",
+      "title": "Npay 신용점수",
+      "eventId": "pointdraw_score2_261212",
+      "url": "https://campaign2.naver.com/npay/v2/click-point/?eventId=pointdraw_score2_261212",
+      "group": "base",
+      "category": "daily-click",
+      "pointsMax": 1,
+      "note": "적립 가능 여부는 로그인 후 미션 화면에서 확인하세요. 구매·카드 발급 혜택은 합산하지 않았어요.",
+      "sourceRefs": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "npay-20261212-base-07",
+      "title": "Npay 해외 QR결제 일본",
+      "eventId": "pointdraw_global_japan_261212",
+      "url": "https://campaign2.naver.com/npay/v2/click-point/?eventId=pointdraw_global_japan_261212",
+      "group": "base",
+      "category": "daily-click",
+      "pointsMax": 1,
+      "note": "적립 가능 여부는 로그인 후 미션 화면에서 확인하세요. 구매·카드 발급 혜택은 합산하지 않았어요.",
+      "sourceRefs": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "npay-20261212-times-01",
       "title": "08시 · 모두투어",
       "url": "https://ofw.adison.co/u/naverpay/ads/1287751",
       "group": "times",
@@ -166,7 +126,7 @@
       ]
     },
     {
-      "id": "npay-20261211-times-02",
+      "id": "npay-20261212-times-02",
       "title": "10시 · 즉시적립 안내",
       "url": "https://ofw.adison.co/u/naverpay/ads/67823",
       "group": "times",
@@ -179,7 +139,7 @@
       ]
     },
     {
-      "id": "npay-20261211-times-03",
+      "id": "npay-20261212-times-03",
       "title": "14시 · 브랜드뽑기",
       "url": "https://campaign2.naver.com/npay/branddraw/?from=pointtab",
       "group": "times",
@@ -192,21 +152,7 @@
       ]
     },
     {
-      "id": "npay-20261211-times-04",
-      "title": "17시 · 파파존스",
-      "url": "https://ofw.adison.co/u/naverpay/ads/1274912",
-      "group": "times",
-      "pointsMax": 12,
-      "opensAt": "17:00",
-      "note": "오후 5시 이후 모바일에서 확인하세요.",
-      "category": "timed",
-      "platform": "mobile",
-      "sourceRefs": [
-        1
-      ]
-    },
-    {
-      "id": "npay-20261211-day-01",
+      "id": "npay-20261212-day-01",
       "title": "Npay 홈",
       "url": "https://home.pay.naver.com/?from=main_pay_icon",
       "group": "day",
@@ -219,21 +165,19 @@
       ]
     },
     {
-      "id": "npay-20261211-day-02",
+      "id": "npay-20261212-day-02",
       "title": "네이버 쇼핑라이브",
       "url": "https://external-token.pay.naver.com/entry/pincrux?gd=ab8e18ef4ebebeddc0b3152ce9c9006e14fc05242e3fc9ce32246ea6a9543074",
-      "group": "day",
-      "pointsMax": 7,
-      "pointsOther": 5,
-      "note": "방송 예고 1건당 1P. 두 공개 목록의 집계 시각이 달라 5~7건으로 보고됐어요. 현재 노출 건수를 확인하세요.",
-      "category": "live",
+      "group": "unpriced",
+      "pointsMax": null,
+      "note": "방송별 적립 표시를 확인하세요. 오전 공개 원문에서 예고 적립 가능 건수가 확인되지 않아 오늘 합계에서 제외했어요.",
+      "category": "random",
       "sourceRefs": [
-        0,
         1
       ]
     },
     {
-      "id": "npay-20261211-day-03",
+      "id": "npay-20261212-day-03",
       "title": "네이버 마이카",
       "url": "https://mycar.naver.com/?from=push1",
       "group": "day",
@@ -245,7 +189,7 @@
       ]
     },
     {
-      "id": "npay-20261211-day-05",
+      "id": "npay-20261212-day-05",
       "title": "네이버 운세",
       "url": "https://ofw.adison.co/u/naverpay/ads/730013",
       "group": "day",
@@ -285,7 +229,7 @@
       ]
     },
     {
-      "id": "npay-20261211-unpriced-01",
+      "id": "npay-20261212-unpriced-01",
       "title": "보험 방문",
       "url": "https://insurance.pay.naver.com/?inflow=point_category",
       "group": "unpriced",
@@ -298,7 +242,7 @@
       ]
     },
     {
-      "id": "npay-20261211-unpriced-02",
+      "id": "npay-20261212-unpriced-02",
       "title": "즉시적립 N클릭",
       "url": "https://point.pay.naver.com/pc/main?category=quickreward",
       "group": "unpriced",
@@ -311,7 +255,7 @@
       ]
     },
     {
-      "id": "npay-20261211-unpriced-03",
+      "id": "npay-20261212-unpriced-03",
       "title": "마이펫",
       "url": "https://new-m.pay.naver.com/public/sharing/paypet",
       "group": "unpriced",
@@ -323,7 +267,7 @@
       ]
     },
     {
-      "id": "npay-20261211-unpriced-04",
+      "id": "npay-20261212-unpriced-04",
       "title": "랜덤 퀴즈",
       "url": "https://point.pay.naver.com/mission-detail?rank=6&mssCode=promotion&promoCode=quiz_s",
       "group": "unpriced",
@@ -336,31 +280,30 @@
       ]
     },
     {
-      "id": "npay-20261211-unpriced-05",
-      "title": "즉시적립 보조 경로 ①",
+      "id": "npay-20261212-unpriced-05",
+      "title": "모두투어 보조 경로",
       "url": "https://point.pay.naver.com/pc/mission-detail?dataType=category&rank=16&pageKey=quickreward",
       "group": "unpriced",
       "pointsMax": null,
-      "alternateFor": "npay-20261211-unpriced-02",
-      "note": "기본 즉시적립 메뉴가 열리지 않을 때 쓰는 대체 주소예요.",
+      "alternateFor": "npay-20261212-unpriced-02",
+      "note": "모두투어 08시 미션 대체 경로예요. 별도 적립으로 계산하지 않아요.",
       "category": "alternate",
       "sourceRefs": [
         1
       ]
     },
     {
-      "id": "npay-20261211-unpriced-06",
-      "title": "즉시적립 보조 경로 ②",
+      "id": "npay-20261212-unpriced-06",
+      "title": "즉시적립 보조 경로",
       "url": "https://point.pay.naver.com/pc/mission-detail?dataType=category&rank=18&pageKey=quickreward",
       "group": "unpriced",
       "pointsMax": null,
-      "alternateFor": "npay-20261211-unpriced-02",
+      "alternateFor": "npay-20261212-unpriced-02",
       "note": "기본 즉시적립 메뉴가 열리지 않을 때 쓰는 대체 주소예요.",
       "category": "alternate",
       "sourceRefs": [
         0
       ]
     }
-  ],
-  "updatedAt": "2026-12-10T22:03:52Z"
+  ]
 }
